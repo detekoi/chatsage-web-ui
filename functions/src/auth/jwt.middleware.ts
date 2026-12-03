@@ -57,7 +57,7 @@ export function authenticateApiRequest(
   }
 
   try {
-    const decoded = jwt.verify(token, JWT_SECRET) as JwtPayload;
+    const decoded = jwt.verify(token, JWT_SECRET, { algorithms: ["HS256"] }) as JwtPayload;
 
     // Validate required fields
     if (!decoded.login || !decoded.userId) {
@@ -114,5 +114,5 @@ export function createSessionToken(
     email: user.email || null,
   };
 
-  return jwt.sign(payload, JWT_SECRET, { expiresIn } as jwt.SignOptions);
+  return jwt.sign(payload, JWT_SECRET, { algorithm: "HS256", expiresIn } as jwt.SignOptions);
 }

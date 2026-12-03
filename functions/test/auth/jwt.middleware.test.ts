@@ -131,6 +131,20 @@ describe("authenticateApiRequest", () => {
     expect(mockRes.status).toHaveBeenCalledWith(401);
     expect(mockNext).not.toHaveBeenCalled();
   });
+
+  it("returns 401 for token signed with a non-HS256 algorithm", () => {
+    const payload = {
+      login: "testuser",
+      userId: "123456",
+      displayName: "TestUser",
+    };
+    const token = jwt.sign(payload, JWT_SECRET, { algorithm: "HS384" });
+    mockReq.headers.authorization = `Bearer ${token}`;
+
+    authenticateApiRequest(mockReq, mockRes, mockNext);
+    expect(mockRes.status).toHaveBeenCalledWith(401);
+    expect(mockNext).not.toHaveBeenCalled();
+  });
 });
 
 describe("createSessionToken", () => {
