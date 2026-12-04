@@ -4,6 +4,7 @@
  */
 
 import express from "express";
+import rateLimit from "express-rate-limit";
 import request from "supertest";
 import { FakeFirestore } from "../helpers/fakeFirestore";
 
@@ -72,6 +73,7 @@ const auth = (token: string) => ({ Authorization: `Bearer ${token}` });
 function app() {
   const a = express();
   a.use(express.json());
+  a.use(rateLimit({ windowMs: 60000, max: 1000 }));
   a.use(authenticateApiRequest);
   a.use("/bot", botRouter);
   a.use("/auth", authStatusRouter);

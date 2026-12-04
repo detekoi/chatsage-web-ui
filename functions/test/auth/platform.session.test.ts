@@ -7,6 +7,7 @@
  */
 
 import express from "express";
+import rateLimit from "express-rate-limit";
 import request from "supertest";
 import jwt from "jsonwebtoken";
 import { authenticateApiRequest, createSessionToken } from "@/auth/jwt.middleware";
@@ -66,6 +67,7 @@ const altToken = () =>
 function createApp() {
   const app = express();
   app.use(express.json());
+  app.use(rateLimit({ windowMs: 60000, max: 1000 }));
   app.use(authenticateApiRequest);
   app.use("/bot", botRouter);
   app.use("/auth", authStatusRouter);
