@@ -13,11 +13,11 @@
     "supportRegion": "Apoyo",
     "supportTitle": "Apoyar a parfaitfair",
     "signInWithAltstream": "Iniciar sesión con AltStream",
-    "altstreamSteps": "Crea un token de bot en AltStream y llámalo WildcatBot. El bot publica en tu chat con ese nombre y una insignia BOT. Pega el token abajo. El panel verifica el token con AltStream y no lo vuelve a mostrar.",
+    "altstreamSteps": "En AltStream, abre Settings y luego Channel Bots. Escribe WildcatBot en el campo del nombre del bot y selecciona Generate Bot Token. El bot publica en tu chat con ese nombre y una insignia BOT. Copia el token y pégalo aquí. El panel verifica el token con AltStream y no lo vuelve a mostrar. Para quitar el acceso después, selecciona Revoke junto al token en AltStream.",
     "altstreamTokenLabel": "Token de bot de AltStream",
     "altstreamSubmit": "Iniciar sesión",
     "altstreamTokenRequired": "Pega tu token de bot de AltStream.",
-    "altstreamTokenRevoked": "AltStream ya no acepta este token. Crea un nuevo token de bot en AltStream y vuelve a iniciar sesión.",
+    "altstreamTokenRevoked": "AltStream ya no acepta este token. En AltStream, abre Settings, luego Channel Bots, y selecciona Generate Bot Token. Luego vuelve a iniciar sesión con el nuevo token.",
     "altstreamTokenMissing": "El panel no tiene ningún token de AltStream para tu canal. Inicia sesión de nuevo con un token de bot.",
     "signInFailed": "Error al iniciar sesión.",
     "networkError": "Error de red. Inténtalo de nuevo."

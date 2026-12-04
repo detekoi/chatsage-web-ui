@@ -20,7 +20,7 @@ function showError(message) {
 function messageForCode(code) {
     switch (code) {
         case 'altstream_token_revoked':
-            return t('page.altstreamTokenRevoked', {}, 'AltStream no longer accepts this token. Create a new bot token in AltStream, then sign in again.');
+            return t('page.altstreamTokenRevoked', {}, 'AltStream no longer accepts this token. In AltStream, open Settings, then Channel Bots, and select Generate Bot Token. Then sign in again with the new token.');
         case 'altstream_token_missing':
             return t('page.altstreamTokenMissing', {}, 'The dashboard has no AltStream token for your channel. Sign in again with a bot token.');
         default:

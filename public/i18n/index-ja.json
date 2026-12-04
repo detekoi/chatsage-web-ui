@@ -13,11 +13,11 @@
     "supportRegion": "サポート",
     "supportTitle": "parfaitfair をサポート",
     "signInWithAltstream": "AltStreamでログイン",
-    "altstreamSteps": "AltStreamでボットトークンを作成し、名前をWildcatBotにしてください。ボットはその名前とBOTバッジ付きでチャットに投稿します。下にトークンを貼り付けてください。ダッシュボードはAltStreamでトークンを確認し、再表示はしません。",
+    "altstreamSteps": "AltStreamで「Settings」→「Channel Bots」を開いてください。ボット名欄にWildcatBotと入力し、「Generate Bot Token」を選択してください。ボットはその名前とBOTバッジ付きでチャットに投稿します。トークンをコピーして、ここに貼り付けてください。ダッシュボードはAltStreamでトークンを確認し、再表示はしません。後でアクセスを終了するには、AltStreamでトークンの横にある「Revoke」を選択してください。",
     "altstreamTokenLabel": "AltStreamボットトークン",
     "altstreamSubmit": "ログイン",
     "altstreamTokenRequired": "AltStreamボットトークンを貼り付けてください。",
-    "altstreamTokenRevoked": "このトークンはAltStreamで無効になっています。AltStreamで新しいボットトークンを作成して、もう一度ログインしてください。",
+    "altstreamTokenRevoked": "AltStreamはこのトークンを受け付けなくなりました。AltStreamで「Settings」→「Channel Bots」を開き、「Generate Bot Token」を選択してください。そのあと、新しいトークンで再度ログインしてください。",
     "altstreamTokenMissing": "チャンネル用のAltStreamトークンがありません。ボットトークンでもう一度ログインしてください。",
     "signInFailed": "ログインに失敗しました。",
     "networkError": "通信エラーです。もう一度お試しください。"

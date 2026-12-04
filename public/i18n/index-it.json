@@ -13,11 +13,11 @@
     "supportRegion": "Supporto",
     "supportTitle": "Supporta parfaitfair",
     "signInWithAltstream": "Accedi con AltStream",
-    "altstreamSteps": "Crea un token bot in AltStream e chiamalo WildcatBot. Il bot scrive in chat con quel nome e il badge BOT. Incolla il token qui sotto. La dashboard lo verifica con AltStream e non lo mostra più.",
+    "altstreamSteps": "In AltStream, apri Settings, poi Channel Bots. Scrivi WildcatBot nel campo del nome del bot, poi seleziona Generate Bot Token. Il bot pubblica nella tua chat con quel nome e un badge BOT. Copia il token e incollalo qui. La dashboard verifica il token con AltStream e non lo mostra più. Per terminare l'accesso in seguito, seleziona Revoke accanto al token in AltStream.",
     "altstreamTokenLabel": "Token bot AltStream",
     "altstreamSubmit": "Accedi",
     "altstreamTokenRequired": "Incolla il tuo token bot AltStream.",
-    "altstreamTokenRevoked": "AltStream non accetta più questo token. Crea un nuovo token bot in AltStream, poi accedi di nuovo.",
+    "altstreamTokenRevoked": "AltStream non accetta più questo token. In AltStream, apri Settings, poi Channel Bots, e seleziona Generate Bot Token. Poi accedi di nuovo con il nuovo token.",
     "altstreamTokenMissing": "La dashboard non ha nessun token AltStream per il tuo canale. Accedi di nuovo con un token bot.",
     "signInFailed": "Accesso fallito.",
     "networkError": "Errore di rete. Riprova."

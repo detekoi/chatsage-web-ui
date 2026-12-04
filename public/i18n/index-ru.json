@@ -13,11 +13,11 @@
     "supportRegion": "Поддержка",
     "supportTitle": "Поддержать parfaitfair",
     "signInWithAltstream": "Войти через AltStream",
-    "altstreamSteps": "Создайте токен бота в AltStream с именем WildcatBot. Бот будет писать в ваш чат под этим именем со значком BOT. Вставьте токен ниже. Панель проверит его в AltStream и больше не покажет.",
+    "altstreamSteps": "В AltStream откройте Settings, затем Channel Bots. Введите WildcatBot в поле имени бота и нажмите Generate Bot Token. Бот будет писать в ваш чат под этим именем со значком BOT. Скопируйте токен и вставьте его сюда. Панель проверит токен в AltStream и больше его не покажет. Чтобы закрыть доступ позже, нажмите Revoke рядом с токеном в AltStream.",
     "altstreamTokenLabel": "Токен бота AltStream",
     "altstreamSubmit": "Войти",
     "altstreamTokenRequired": "Вставьте токен бота AltStream.",
-    "altstreamTokenRevoked": "AltStream больше не принимает этот токен. Создайте новый токен бота в AltStream и войдите снова.",
+    "altstreamTokenRevoked": "AltStream больше не принимает этот токен. В AltStream откройте Settings, затем Channel Bots и нажмите Generate Bot Token. Затем войдите снова с новым токеном.",
     "altstreamTokenMissing": "У панели нет токена AltStream для вашего канала. Войдите снова с токеном бота.",
     "signInFailed": "Ошибка входа.",
     "networkError": "Ошибка сети. Попробуйте снова."
