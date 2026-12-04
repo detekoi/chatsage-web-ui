@@ -9,9 +9,9 @@ import "module-alias/register";
 import * as functions from "firebase-functions";
 import express from "express";
 import { initializeDatabase } from "@/config/database";
-import { setupMiddleware, authLimiter } from "@/config/middleware";
+import { setupMiddleware, authLimiter, altstreamLoginLimiter, altstreamLoginGlobalLimiter } from "@/config/middleware";
 import { logger } from "@/config/logger";
-import { oauthRouter, sessionRouter } from "@/auth";
+import { oauthRouter, sessionRouter, altstreamRouter } from "@/auth";
 import apiRouter from "@/api";
 import internalRouter from "@/internal";
 import { localeMiddleware } from "@/i18n";
@@ -84,6 +84,8 @@ app.get("/test/env", (req, res) => {
 });
 
 // Mount auth routes (with rate limiting)
+// AltStream sign-in takes a pasted bot token, so it has two more limits: per IP and service-wide.
+app.use("/auth/altstream", authLimiter, altstreamLoginLimiter, altstreamLoginGlobalLimiter, altstreamRouter);
 app.use("/auth", authLimiter, oauthRouter);
 app.use("/", sessionRouter); // Logout routes at root
 

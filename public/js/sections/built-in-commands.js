@@ -2,6 +2,7 @@ import { apiGet, readJson } from '../api.js';
 import { DEV_MODE, mockCommands, mockDelay } from '../dev-mocks.js';
 import { toggleItem } from '../crud-helpers.js';
 import { t } from '../i18n.js';
+import { hasCapability, isAltstream } from '../platform.js';
 
 let commandsLoadingEl;
 let commandsListEl;
@@ -119,7 +120,13 @@ function optionText(command, option) {
             help: t('page.commands.soOptions.aiMessageHelp', {}, 'The AI uses the game, the stream title, the tags, the bio and the pronouns of the streamer.'),
             item: t('label.soOptionAi', {}, 'AI message for !so'),
         };
-        case 'so.twitchShoutout': return {
+        // The same option (`twitchShoutout`) turns the Twitch Shoutout on Twitch and the AltStream
+        // shoutout card on AltStream, so the label follows the platform.
+        case 'so.twitchShoutout': return isAltstream() ? {
+            label: t('page.commands.soOptions.altstreamShoutout', {}, 'Send an AltStream shoutout card'),
+            help: t('page.commands.soOptions.altstreamShoutoutHelp', {}, 'The bot sends a shoutout card in your AltStream chat.'),
+            item: t('label.soOptionAltstreamShoutout', {}, 'AltStream shoutout for !so'),
+        } : {
             label: t('page.commands.soOptions.twitchShoutout', {}, 'Send a Twitch Shoutout'),
             help: t('page.commands.soOptions.twitchShoutoutHelp', {}, 'Twitch sends it only while your stream is live.'),
             item: t('label.soOptionShoutout', {}, 'Twitch Shoutout for !so'),
@@ -269,8 +276,13 @@ export function renderCommandRow(cmd, onToggle) {
     return commandItem;
 }
 
-function renderCommandsList(commands) {
+// A command that needs something the platform lacks is left out of the list.
+const COMMAND_CAPABILITY = { followage: 'followage' };
+
+function renderCommandsList(allCommands) {
     commandsListEl.innerHTML = '';
+
+    const commands = allCommands.filter(cmd => hasCapability(COMMAND_CAPABILITY[cmd.primaryName]));
 
     const byName = new Map(commands.map(cmd => [cmd.primaryName, cmd]));
     const grouped = new Set(COMMAND_GROUPS.flatMap(group => group.commands));

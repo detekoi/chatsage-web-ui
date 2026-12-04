@@ -10,6 +10,10 @@ import { logger } from "@/config/logger";
 import { AuthenticatedRequest } from "@/auth/jwt.middleware";
 import { getValidTwitchTokenForUser } from "@/tokens";
 import { tr } from "@/i18n";
+import { channelPlatform } from "@/utils/channelKey";
+import { PLATFORM_TWITCH } from "@/utils/platform";
+import { requireTwitchSession, forAltstreamSession } from "@/auth/platform.middleware";
+import { addAltstreamBot, removeAltstreamBot } from "./bot.altstream";
 import {
   getUserIdFromUsername,
   addModerator,
@@ -21,7 +25,8 @@ const router = Router();
 
 /**
  * GET /api/bot/status
- * Check bot status for the authenticated user's channel
+ * Check bot status for the authenticated user's channel. Works for either
+ * platform; only a Twitch session has a Twitch token to check.
  */
 router.get("/status", async (req: AuthenticatedRequest, res: Response) => {
   const channelLogin = req.user.login;
@@ -29,13 +34,15 @@ router.get("/status", async (req: AuthenticatedRequest, res: Response) => {
 
   try {
     // Try to validate token (but don't fail if it doesn't work)
-    try {
-      await getValidTwitchTokenForUser(req.user.userId);
-    } catch (tokenError) {
-      logger.warn("Token validation failed in status check", {
-        channelLogin,
-        error: (tokenError as Error).message,
-      });
+    if (channelPlatform(req.user) === PLATFORM_TWITCH) {
+      try {
+        await getValidTwitchTokenForUser(req.user.userId);
+      } catch (tokenError) {
+        logger.warn("Token validation failed in status check", {
+          channelLogin,
+          error: (tokenError as Error).message,
+        });
+      }
     }
 
     const docRef = db.collection(CHANNELS_COLLECTION).doc(req.user.userId);
@@ -70,9 +77,11 @@ router.get("/status", async (req: AuthenticatedRequest, res: Response) => {
 
 /**
  * POST /api/bot/add
- * Add bot to the authenticated user's channel
+ * Add bot to the authenticated user's channel. A Twitch session sets up EventSub
+ * and the moderator role; an AltStream session registers the chat proxy
+ * subscription instead (see ./bot.altstream).
  */
-router.post("/add", async (req: AuthenticatedRequest, res: Response) => {
+router.post("/add", forAltstreamSession(addAltstreamBot), requireTwitchSession, async (req: AuthenticatedRequest, res: Response) => {
   const channelLogin = req.user.login;
   const broadcasterUserId = req.user.userId;
   const db = getDb();
@@ -204,9 +213,10 @@ router.post("/add", async (req: AuthenticatedRequest, res: Response) => {
 
 /**
  * POST /api/bot/remove
- * Remove bot from the authenticated user's channel
+ * Remove bot from the authenticated user's channel. A Twitch session tears down
+ * EventSub; an AltStream session removes the chat proxy subscription.
  */
-router.post("/remove", async (req: AuthenticatedRequest, res: Response) => {
+router.post("/remove", forAltstreamSession(removeAltstreamBot), requireTwitchSession, async (req: AuthenticatedRequest, res: Response) => {
   const channelLogin = req.user.login;
   const db = getDb();
 

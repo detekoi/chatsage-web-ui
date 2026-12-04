@@ -14,6 +14,7 @@ import { validateMode } from "@/utils/validation";
 import { channelDocKey } from "@/utils/channelKey";
 import { ensureAdBreakSubscription } from "@/twitch";
 import { tr } from "@/i18n";
+import { sessionHasCapability, sendPlatformUnsupported } from "@/auth/platform.middleware";
 
 const router = Router();
 
@@ -109,8 +110,17 @@ router.post("/", async (req: AuthenticatedRequest, res: Response) => {
     if (typeof inputCategories.raids === "boolean") {
       mergedCategories.raids = inputCategories.raids;
     }
-    if (typeof inputCategories.ads === "boolean") {
+    // Ad notifications need Twitch. The dashboard sends `ads: false` with each save, so `false`
+    // is accepted and ignored on a platform with no ads, and only `true` is refused.
+    const canUseAds = sessionHasCapability(req, "ads");
+    if (inputCategories.ads === true && !canUseAds) {
+      return sendPlatformUnsupported(req, res, "ads");
+    }
+    const adsChanged = canUseAds && typeof inputCategories.ads === "boolean";
+    if (adsChanged) {
       mergedCategories.ads = inputCategories.ads;
+    } else if (!canUseAds) {
+      mergedCategories.ads = false;
     }
 
     // Determine mode: use provided value, or keep existing, or default to "off"
@@ -146,7 +156,7 @@ router.post("/", async (req: AuthenticatedRequest, res: Response) => {
     });
 
     // Handle EventSub subscription for ads if ads setting was changed
-    if (typeof inputCategories.ads === "boolean") {
+    if (adsChanged) {
       try {
         await ensureAdBreakSubscription(channelKey, inputCategories.ads);
       } catch (subErr) {

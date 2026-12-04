@@ -1,7 +1,9 @@
-import { apiGet, getToken, setToken } from './api.js';
+import { apiGet, getToken, setToken, readJson } from './api.js';
 import { t, initI18n } from './i18n.js';
 import { showActionToast, setupNumericInputs } from './ui.js';
-import { DEV_MODE, mockUser } from './dev-mocks.js';
+import { DEV_MODE, mockUser, mockAuthStatus } from './dev-mocks.js';
+import { setPlatformStatus, applyPlatformToPage } from './platform.js';
+import { initImport, loadImportState, showImportResult } from './sections/import.js';
 import { initBotStatus, updateBotStatusUI } from './sections/bot-status.js';
 import { initBuiltInCommands, loadCommandSettings } from './sections/built-in-commands.js';
 import { initAutoChat, loadAndApplyAutoChatConfig } from './sections/auto-chat.js';
@@ -34,6 +36,36 @@ async function reloadAllConfigs() {
     ]);
 }
 
+/**
+ * Asks the server which platform this session belongs to and what that platform can do, and
+ * shapes the page to match. An AltStream session is also checked against its bot token here: when
+ * the streamer removed the token in AltStream, the server answers 401 with a code, and the
+ * dashboard signs out and says why.
+ * @returns {Promise<boolean>} False when the session ended and the page is leaving.
+ */
+async function loadPlatform() {
+    try {
+        const res = await apiGet('/api/auth/status');
+        const data = await readJson(res);
+
+        if (res.status === 401 && typeof data.code === 'string' && data.code.startsWith('altstream_token_')) {
+            localStorage.removeItem('twitch_user_login');
+            localStorage.removeItem('twitch_user_id');
+            setToken(null);
+            window.location.href = `index.html?reason=${encodeURIComponent(data.code)}`;
+            return false;
+        }
+
+        // Every answer carries the platform, including a Twitch one that needs a new login. A
+        // failure with no platform in it leaves the page as the Twitch page it always was.
+        setPlatformStatus(data);
+    } catch (error) {
+        console.error('Could not read the platform from the server:', error);
+    }
+    applyPlatformToPage();
+    return true;
+}
+
 async function initializeDashboard() {
     const userLoginFromStorage = localStorage.getItem('twitch_user_login');
     const userIdFromStorage = localStorage.getItem('twitch_user_id');
@@ -47,8 +79,11 @@ async function initializeDashboard() {
         
         twitchUsernameEl.textContent = loggedInUser.displayName;
         channelNameStatusEl.textContent = loggedInUser.login;
+        setPlatformStatus(mockAuthStatus);
+        applyPlatformToPage();
         updateBotStatusUI(true);
         await reloadAllConfigs();
+        showImportResult();
         return;
     }
 
@@ -63,6 +98,8 @@ async function initializeDashboard() {
             setTimeout(() => window.location.href = 'index.html', 2000);
             return;
         }
+
+        if (!(await loadPlatform())) return;
 
         try {
             console.log("Dashboard: Fetching bot status and configs in parallel");
@@ -84,6 +121,11 @@ async function initializeDashboard() {
 
             if (statusData.success) {
                 updateBotStatusUI(statusData.isActive);
+                // After a good import the page already knows the state, so it asks for nothing.
+                // After a failed one it still asks, to turn the button off for a channel that
+                // imported before, but it keeps the failure message.
+                const importResult = showImportResult();
+                if (importResult !== 'ok') loadImportState({ keepMessage: importResult === 'failed' });
             } else {
                 // statusData.message is server-authored and still English.
                 showActionToast(t('toast.errorPrefix', { message: statusData.message }, `Error: ${statusData.message}`), 'danger', 0);
@@ -138,6 +180,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     initGames();
     initTimedGames();
     initResponseStyle();
+    initImport();
 
     // Setup global UI listeners
     setupNumericInputs();

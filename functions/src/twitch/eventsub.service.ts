@@ -14,6 +14,8 @@ import {
 } from "@/config/constants";
 import { logger } from "@/config/logger";
 import { getValidTwitchTokenForUser } from "@/tokens";
+import { assertTwitchId } from "@/utils/errors";
+import { isTwitchUserId } from "@/utils/platform";
 import { getAppAccessToken } from "./appToken.service";
 
 /**
@@ -26,6 +28,9 @@ export async function ensureStreamEventSubscriptions(
   channelLogin: string,
   broadcasterUserId: string,
 ): Promise<void> {
+  // Backstop: an AltStream ID never reaches Twitch. Routes answer platform_unsupported first.
+  assertTwitchId(broadcasterUserId);
+
   if (!BOT_PUBLIC_URL) {
     logger.warn("BOT_PUBLIC_URL not configured, skipping EventSub setup", {
       channelLogin,
@@ -234,6 +239,8 @@ export async function deleteAllSubscriptionsForUser(
   channelLogin: string,
   broadcasterUserId: string,
 ): Promise<{ deleted: number; failed: number }> {
+  assertTwitchId(broadcasterUserId);
+
   const appAccessToken = await getAppAccessToken();
 
   // Collect every subscription for this broadcaster. Twitch paginates this
@@ -318,7 +325,8 @@ export async function ensureAdBreakSubscription(
   try {
     const db = getDb();
 
-    if (!/^\d+$/.test(userId)) {
+    // A Twitch ID is all digits. An "as:" ID fails here too, so it never reaches Helix.
+    if (!isTwitchUserId(userId)) {
       throw new AdBreakPrerequisiteError("No broadcaster ID given for ad break subscription", userId);
     }
 

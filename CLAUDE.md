@@ -72,13 +72,65 @@ lives in `.css-baseline/` and is not committed. The script is synced from
   sign-in on it and `js/api.js` calls it, and `app.wildcat.chat` redirects to
   it. The OAuth state cookie is host-only and the session lives in
   `localStorage`, so all four have to agree; change them together.
+- The OAuth state cookie (`functions/src/auth/state.ts`) carries a MAC made with
+  a key from the session secret. The callback rejects a cookie with no MAC or a
+  wrong MAC. The cookie of an import names the AltStream channel that receives
+  the copy. Never read a field from this cookie before `consumeState()` accepts
+  it. Add each new payload field to `stateMac()`.
 - Channel-scoped Firestore documents (timers, custom commands, command
   settings, auto-chat, language, check-in, personas, game configs) are keyed by the
-  broadcaster's Twitch user ID via `channelDocKey(req.user)` in
-  `functions/src/utils/channelKey.ts`, never by login. The login is stored on
+  broadcaster's ID via `channelDocKey(req.user)` in
+  `functions/src/utils/channelKey.ts`, never by login. The ID is the Twitch
+  user ID, or `as:<id>` for an AltStream channel. The login is stored on
   the parent document as `channelName` for readability only. The bot reads the
   same keys (`twitch-knowledge-bot/src/lib/channelKey.js`); change both
   together.
+- The dashboard serves two platforms, `twitch` and `altstream`. The helpers are
+  `functions/src/utils/platform.ts` and `public/js/platform.js`, and the bots use the
+  same scheme (`twitch-knowledge-bot/src/lib/platform.js`, `tts-twitch/src/lib/platform.js`).
+  Change all of them together. Twitch keys stay bare. AltStream keys have the prefix
+  `as:` (channel key and session `userId` are `as:<id>`). A `managedChannels` document
+  carries `platform` and `platformUserId`, and `channelName` stays the bare login. Use
+  `platformOf`, `withPlatform`, `stripPlatform`, and `platformCapabilities`, not a
+  regex on an ID. The session JWT carries a `platform` claim only for AltStream. A
+  token with no claim is Twitch.
+- Sign-in goes through the auth-provider seam (`functions/src/auth/provider.ts`,
+  registered in `providers.ts`). AltStream signs in at `POST /auth/altstream/token`
+  with a pasted bot token (`as_bot_...`). The provider makes four checks. The token has
+  the right shape. AltStream knows the token and has not revoked it. The owner of the
+  channel has the `broadcaster` role. If AltStream names a creator of the token,
+  that creator is the owner. A first sign-in needs the document `altstreamApprovals/{login}`
+  (`twitch-knowledge-bot/scripts/approve-altstream-channel.js` writes it). The sign-in
+  then creates `managedChannels/as:<id>`, deletes the approval and stores the token at
+  `users/{as:<id>}/private/altstream`. Never log the token. The route has a limit per IP
+  (5 a minute) and a limit for the whole service (30 a minute). An approval works one
+  time. To revoke a channel, delete its `managedChannels` document.
+- `/api/auth/status` re-checks an AltStream session against the stored token, with a
+  five-minute cache. A removed token gives 401 with `altstream_token_revoked` or
+  `altstream_token_missing`. If AltStream does not answer, the session stays.
+- `POST /api/bot/add` and `/remove` for AltStream (`api/bot.altstream.ts`) register or
+  remove the proxy subscription (consumer `sage`) in `functions/src/altstream/proxy.ts`.
+  Every AltStream HTTP call goes through that file or `altstream/client.ts`. Add
+  registers first, then sets `isActive`. If the proxy refuses, the answer is 502
+  `altstream_proxy_failed`. Remove sets `isActive` to false first.
+- A route that calls Twitch must use `requireTwitchSession` or `requireCapability(...)`
+  from `auth/platform.middleware.ts`. They answer an AltStream session with 403 and
+  `code: "platform_unsupported"`. An internal route that the bot calls answers 400 with
+  the same code. The page hides what a platform lacks with `data-capability` and
+  `data-platform-only`, from the `capabilities` that `/api/auth/status` returns. An
+  AltStream channel picks its check-in reward in AltStream (`altstreamRewardId`).
+- Import from Twitch (`api/import.router.ts`, `altstream/importTwitch.ts`) copies the
+  setup of the same owner's Twitch channel to the `as:` key. The copy runs in the OAuth
+  callback, after the owner signs in with Twitch with no scopes. It creates only missing
+  documents. It copies commands, check-in text, timers, auto-chat, language, response
+  style, persona, game configs, timed games, and quotes. It never copies Twitch tokens,
+  memories, chatter data (player stats, translations, check-in counters), or the state
+  of the running bot. The check-in copy has no reward and starts off. A channel can
+  import once (`importedFromTwitch`).
+- AltStream settings are `ALTSTREAM_API_BASE`, `ALTSTREAM_PROXY_URL`, and
+  `ALTSTREAM_PROXY_ADMIN_SECRET`, or `ALTSTREAM_PROXY_ADMIN_SECRET_NAME` (a Secret
+  Manager path, which wins). Without the proxy URL or secret, the proxy calls are
+  skipped with a warning.
 
 ## Written Documentation
 

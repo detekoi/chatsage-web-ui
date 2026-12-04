@@ -40,6 +40,7 @@ import { getAppAccessToken } from "@/twitch/appToken.service";
 import { getTwitchSubscriptionsPaginated, deleteTwitchSubscription } from "@/twitch/eventsub.service";
 import { CHANNELS_COLLECTION } from "@/config/constants";
 import { logger } from "@/config/logger";
+import { PLATFORM_TWITCH, platformOf } from "@/utils/platform";
 
 const APPLY = process.argv.includes("--apply");
 
@@ -93,6 +94,9 @@ async function runReconciliation() {
     >();
 
     channelsSnapshot.forEach((doc) => {
+      // EventSub is Twitch only. An AltStream channel ("as:<id>") has no Twitch subscriptions.
+      if (platformOf(doc.id) !== PLATFORM_TWITCH) return;
+
       const data = doc.data();
       const broadcasterId = String(data.twitchUserId || doc.id);
 

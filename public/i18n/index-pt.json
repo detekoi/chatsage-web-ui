@@ -11,6 +11,15 @@
     "signInWithTwitch": "Entrar com a Twitch",
     "supportMe": "Apoie-me",
     "supportRegion": "Apoio",
-    "supportTitle": "Apoiar parfaitfair"
+    "supportTitle": "Apoiar parfaitfair",
+    "signInWithAltstream": "Entrar com a AltStream",
+    "altstreamSteps": "Na AltStream, abra Settings e depois Channel Bots. Digite WildcatBot no campo do nome do bot e selecione Generate Bot Token. O bot envia mensagens no seu chat com esse nome e o emblema BOT. Copie o token e cole aqui. O painel verifica o token com a AltStream e não o mostra de novo. Para encerrar o acesso depois, selecione Revoke ao lado do token na AltStream.",
+    "altstreamTokenLabel": "Token de bot da AltStream",
+    "altstreamSubmit": "Entrar",
+    "altstreamTokenRequired": "Cole seu token de bot da AltStream.",
+    "altstreamTokenRevoked": "A AltStream não aceita mais este token. Na AltStream, abra Settings, depois Channel Bots, e selecione Generate Bot Token. Depois, entre novamente com o novo token.",
+    "altstreamTokenMissing": "O painel não tem um token da AltStream para seu canal. Entre novamente com um token de bot.",
+    "signInFailed": "Falha ao entrar.",
+    "networkError": "Erro de rede. Tente novamente."
   }
 }

@@ -248,6 +248,15 @@ const TRANSLATED_ATTRIBUTES = {
     'data-i18n-placeholder': 'placeholder'
 };
 
+/**
+ * Applies the catalog to one element from its current data-i18n key. platform.js uses it after it
+ * swaps that key for a platform-specific one, without a full pass over the page (a full pass fires
+ * `i18n:changed`, which makes the dashboard reload every section).
+ */
+export function retranslate(element) {
+    applyToElement(element, getTranslation(element.getAttribute('data-i18n')));
+}
+
 export function translatePage() {
     // A container whose own key would overwrite nested keys is skipped, and the nested keys own
     // its content — the same rule as before, but the containers are identified in one ancestor

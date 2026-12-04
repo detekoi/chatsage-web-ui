@@ -4,37 +4,76 @@
  */
 
 import { Router, Request, Response } from "express";
-import axios from "axios";
 import { getDb, FieldValue } from "@/config/database";
 import {
   TWITCH_CLIENT_ID,
-  TWITCH_CLIENT_SECRET,
   CALLBACK_REDIRECT_URI_CONFIG,
   FRONTEND_URL_CONFIG,
-  TWITCH_TOKEN_URL,
-  TWITCH_VALIDATE_URL,
-  CHANNELS_COLLECTION,
 } from "@/config/constants";
 import { logger } from "@/config/logger";
 import { TWITCH_OAUTH_SCOPES } from "@/config/constants";
 import { tr } from "@/i18n";
 import { redirectToFrontendWithError } from "@/utils/errors";
-import { createSessionToken } from "./jwt.middleware";
+import { twitchAuthProvider } from "./twitch.provider";
+import { managedChannelRef, issueSessionToken } from "./provider";
+import { readImportTicket } from "./importTicket";
+import { importTwitchChannel } from "@/altstream/importTwitch";
+import { platformFieldsFor } from "@/utils/channelKey";
 import { storeTwitchRefreshToken } from "@/tokens/firestoreRefreshToken.service";
 import { issueState, consumeState } from "./state";
 import { createExchangeCode, redeemExchangeCode } from "./exchange";
 
 const router = Router();
 
+/** Sends the browser back to the dashboard with the result of an import in the query. */
+function redirectToDashboardWithImport(res: Response, params: Record<string, string>) {
+  const url = new URL("/dashboard.html", FRONTEND_URL_CONFIG);
+  for (const [key, value] of Object.entries(params)) url.searchParams.set(key, value);
+  return res.redirect(url.toString());
+}
+
+/**
+ * The import branch of the callback. It checks who signed in with Twitch and copies the setup of
+ * that Twitch channel to the AltStream channel from the ticket. It makes no session, stores no
+ * Twitch token and changes nothing on Twitch.
+ */
+async function runTwitchImport(res: Response, code: string, altstreamUserId: string) {
+  try {
+    const identity = await twitchAuthProvider.verify({ code });
+    const result = await importTwitchChannel(getDb(), {
+      twitchUserId: identity.userId,
+      altstreamUserId,
+    });
+
+    if (!result.ok) {
+      logger.warn("Twitch import refused", { reason: result.reason, altstreamUserId });
+      return redirectToDashboardWithImport(res, { import: "failed", reason: result.reason as string });
+    }
+    return redirectToDashboardWithImport(res, {
+      import: "ok",
+      copied: String(result.copied),
+      skipped: String(result.skipped),
+    });
+  } catch (error) {
+    logger.error("Twitch import failed", { altstreamUserId, error: (error as Error).message });
+    return redirectToDashboardWithImport(res, { import: "failed", reason: "error" });
+  }
+}
+
 /**
  * Builds the Twitch OAuth authorization URL
  */
-function buildTwitchAuthUrl(clientId: string, redirectUri: string, state: string): URL {
+function buildTwitchAuthUrl(
+  clientId: string,
+  redirectUri: string,
+  state: string,
+  scopes: readonly string[] = TWITCH_OAUTH_SCOPES,
+): URL {
   const authUrl = new URL("https://id.twitch.tv/oauth2/authorize");
   authUrl.searchParams.set("client_id", clientId);
   authUrl.searchParams.set("redirect_uri", redirectUri);
   authUrl.searchParams.set("response_type", "code");
-  authUrl.searchParams.set("scope", TWITCH_OAUTH_SCOPES.join(" "));
+  authUrl.searchParams.set("scope", scopes.join(" "));
   authUrl.searchParams.set("state", state);
   authUrl.searchParams.set("force_verify", "true");
   return authUrl;
@@ -45,6 +84,23 @@ function buildTwitchAuthUrl(clientId: string, redirectUri: string, state: string
  * Initiates the Twitch OAuth flow
  */
 router.get("/twitch", (req: Request, res: Response) => {
+  // Import: a signed-in AltStream channel proves it also owns a Twitch channel, to copy its setup.
+  // The ticket (see ./importTicket) names the AltStream user. The state cookie carries that under
+  // a MAC (see ./state), so the callback takes it from neither the query nor a hand-made cookie. No Twitch scope is asked for: the import only
+  // needs to know who signed in.
+  if (req.query.intent === "import") {
+    const altstreamUserId = readImportTicket(req.query.ticket);
+    if (!altstreamUserId) {
+      logger.warn("Twitch import started with a bad or expired ticket");
+      return redirectToDashboardWithImport(res, { import: "failed", reason: "expired" });
+    }
+    logger.info("Initiating Twitch OAuth flow for an import", { altstreamUserId });
+    const importState = issueState(res, { r: "/", i: "import", u: altstreamUserId });
+    return res.redirect(
+      buildTwitchAuthUrl(TWITCH_CLIENT_ID, CALLBACK_REDIRECT_URI_CONFIG, importState, []).toString(),
+    );
+  }
+
   logger.info("Initiating Twitch OAuth flow");
 
   const frontendRedirect = (req.query.redirect as string) || "/";
@@ -94,8 +150,13 @@ router.get("/twitch/callback", async (req: Request, res: Response) => {
   // `!stateResult.ok` does not work. Destructure both arms up front instead.
   const frontendRedirect = stateResult.ok ? stateResult.payload.r : null;
   const stateFailure = stateResult.ok ? null : stateResult.reason;
+  const importUserId = stateResult.ok && stateResult.payload.i === "import" ? stateResult.payload.u : null;
 
   // Handle explicit Twitch errors
+  if (twitchError && importUserId) {
+    logger.warn("Twitch import was not authorized", { error: twitchError });
+    return redirectToDashboardWithImport(res, { import: "failed", reason: "denied" });
+  }
   if (twitchError) {
     logger.error("Twitch OAuth error", {
       error: twitchError,
@@ -122,61 +183,22 @@ router.get("/twitch/callback", async (req: Request, res: Response) => {
 
   logger.debug("State validated successfully");
 
+  if (importUserId) {
+    return runTwitchImport(res, code as string, importUserId);
+  }
+
   try {
     const db = getDb();
 
-    // Exchange authorization code for tokens
-    logger.info("Exchanging authorization code for tokens");
-
-    const tokenResponse = await axios.post(TWITCH_TOKEN_URL, null, {
-      params: {
-        client_id: TWITCH_CLIENT_ID,
-        client_secret: TWITCH_CLIENT_SECRET,
-        code: code as string,
-        grant_type: "authorization_code",
-        redirect_uri: CALLBACK_REDIRECT_URI_CONFIG,
-      },
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      timeout: 15000,
-    });
-
-    logger.info("Token exchange successful");
-
-    const accessToken = tokenResponse.data.access_token;
-    const refreshToken = tokenResponse.data.refresh_token;
-
-    if (!accessToken || !refreshToken) {
-      throw new Error("Missing access or refresh token from Twitch");
-    }
-
-    // Validate the access token
-    await axios.get(TWITCH_VALIDATE_URL, {
-      headers: { Authorization: `Bearer ${accessToken}` },
-      timeout: 15000,
-    });
-
-    logger.info("Token validated successfully");
-
-    // Fetch user information
-    const userResponse = await axios.get("https://api.twitch.tv/helix/users", {
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-        "Client-ID": TWITCH_CLIENT_ID,
-      },
-      timeout: 15000,
-    });
-
-    const twitchUserData = userResponse.data?.data?.[0];
-
-    if (!twitchUserData) {
-      throw new Error("Failed to get user info from Twitch");
-    }
+    // Exchange the code, validate the token, and read the user (see ./twitch.provider)
+    const identity = await twitchAuthProvider.verify({ code: code as string });
+    const refreshToken = identity.refreshToken;
 
     const twitchUser = {
-      id: twitchUserData.id,
-      login: twitchUserData.login,
-      displayName: twitchUserData.display_name,
-      email: twitchUserData.email,
+      id: identity.userId,
+      login: identity.userLogin,
+      displayName: identity.displayName,
+      email: identity.email,
     };
 
     logger.info("Twitch user fetched successfully", {
@@ -191,7 +213,7 @@ router.get("/twitch/callback", async (req: Request, res: Response) => {
 
     // Allow-list gate: only pre-approved channels (admin-created docs) can log in.
     // If no managedChannels document exists, the channel is not approved.
-    const userDocRef = db.collection(CHANNELS_COLLECTION).doc(twitchUser.id);
+    const userDocRef = managedChannelRef(db, identity);
     const existingDoc = await userDocRef.get();
     if (!existingDoc.exists) {
       logger.warn("Channel not approved — no managedChannels document", {
@@ -210,7 +232,7 @@ router.get("/twitch/callback", async (req: Request, res: Response) => {
     // Update (never create) the approved channel's metadata
     await userDocRef.set(
       {
-        twitchUserId: twitchUser.id,
+        ...platformFieldsFor(identity),
         displayName: twitchUser.displayName,
         email: twitchUser.email || null,
         lastLoginAt: FieldValue.serverTimestamp(),
@@ -226,12 +248,7 @@ router.get("/twitch/callback", async (req: Request, res: Response) => {
     });
 
     // Create JWT session token
-    const sessionToken = createSessionToken({
-      login: twitchUser.login,
-      userId: twitchUser.id,
-      displayName: twitchUser.displayName,
-      email: twitchUser.email,
-    });
+    const sessionToken = issueSessionToken(identity);
 
     logger.info("JWT session token created", { login: twitchUser.login });
 

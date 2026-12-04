@@ -8,6 +8,8 @@ import { getDb } from "@/config/database";
 import { CHANNELS_COLLECTION } from "@/config/constants";
 import { logger } from "@/config/logger";
 import { AdBreakPrerequisiteError, ensureAdBreakSubscription } from "@/twitch";
+import { PLATFORM_TWITCH, isTwitchUserId, platformOf } from "@/utils/platform";
+import { sendInternalPlatformUnsupported } from "@/auth/platform.middleware";
 
 const router = Router();
 
@@ -18,14 +20,16 @@ const router = Router();
  */
 async function resolveBroadcasterId(body: { twitchUserId?: unknown; channelLogin?: unknown }): Promise<string | null> {
   const id = body.twitchUserId == null ? "" : String(body.twitchUserId).trim();
-  if (/^\d+$/.test(id)) return id;
+  if (isTwitchUserId(id)) return id;
 
   const login = typeof body.channelLogin === "string" ? body.channelLogin.trim().toLowerCase() : "";
   if (!login) return null;
+  // `channelName` is a bare login on both platforms, so an AltStream channel with
+  // the same login matches too. Only a Twitch document (bare numeric ID) counts.
   const snapshot = await getDb().collection(CHANNELS_COLLECTION)
-    .where("channelName", "==", login).limit(1).get();
-  if (snapshot.empty) return null;
-  const doc = snapshot.docs[0];
+    .where("channelName", "==", login).get();
+  const doc = snapshot.docs.find((candidate) => platformOf(candidate.id) === PLATFORM_TWITCH);
+  if (!doc) return null;
   return String(doc.data()?.twitchUserId || doc.id);
 }
 
@@ -37,6 +41,16 @@ async function resolveBroadcasterId(body: { twitchUserId?: unknown; channelLogin
 router.post("/adbreak/ensure", async (req: Request, res: Response) => {
   try {
     const { channelLogin, adsEnabled } = req.body;
+
+    // EventSub ad breaks are Twitch only. Refuse an AltStream ID or channel
+    // name instead of looking it up as a Twitch channel.
+    const body = req.body || {};
+    for (const candidate of [body.twitchUserId, body.channelLogin]) {
+      if (typeof candidate === "string" && platformOf(candidate.trim()) !== PLATFORM_TWITCH) {
+        return sendInternalPlatformUnsupported(res, platformOf(candidate.trim()));
+      }
+    }
+
     const broadcasterId = await resolveBroadcasterId(req.body || {});
 
     if (!broadcasterId) {

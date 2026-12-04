@@ -26,6 +26,7 @@ import gamesRouter from "./games.router";
 import timedGamesRouter from "./timedGames.router";
 import responseStyleRouter from "./responseStyle.router";
 import previewRouter from "./preview.router";
+import importRouter from "./import.router";
 
 const router = Router();
 
@@ -43,6 +44,7 @@ router.use("/games", gamesRouter);
 router.use("/timed-games", timedGamesRouter);
 router.use("/response-style", responseStyleRouter);
 router.use("/auth", authStatusRouter);
+router.use("/import", importRouter);
 router.use("/custom-commands", aiPromptWriteLimiter, customCommandsRouter);
 router.use("/checkin", checkinWriteLimiter, checkinRouter);
 router.use("/timers", aiPromptWriteLimiter, timersRouter);

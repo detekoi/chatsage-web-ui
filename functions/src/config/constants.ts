@@ -26,6 +26,7 @@ export const AUTO_CHAT_COLLECTION = "autoChatConfigs";
 export const CHANNEL_COMMANDS_COLLECTION = "channelCommands";
 export const CUSTOM_COMMANDS_COLLECTION = "customCommands";
 export const CHANNEL_TIMERS_COLLECTION = "channelTimers";
+export const CHANNEL_QUOTES_COLLECTION = "channelQuotes";
 
 // Per-channel bot response language, written by both this dashboard and the bot's `!botlang`
 // command. Keyed by broadcaster ID (utils/channelKey), as the bot keys it. A missing document is not the same as one
@@ -37,6 +38,26 @@ export const CHANNEL_LANGUAGES_COLLECTION = "channelLanguages";
 // design; a Firestore TTL policy on `expiresAt` collects abandoned rows.
 export const EXCHANGE_CODES_COLLECTION = "authExchangeCodes";
 export const EXCHANGE_CODE_TTL_MS = 60 * 1000;
+
+// AltStream (see utils/platform and the altstream/ folder). Every AltStream HTTP call goes through
+// altstream/client.ts and altstream/proxy.ts. V2 of the AltStream API is an early preview.
+export const ALTSTREAM_API_BASE = (process.env.ALTSTREAM_API_BASE || "https://altstream.online").replace(/\/+$/, "");
+// The chat proxy that holds the AltStream chat connections for the bot. Unset in local
+// development: the proxy calls are then skipped with a warning.
+export const ALTSTREAM_PROXY_URL = (process.env.ALTSTREAM_PROXY_URL || "").replace(/\/+$/, "");
+// The proxy admin secret, as a value (local development) or as a Secret Manager path
+// (deployment, the same pattern as WEBUI_INTERNAL_TOKEN). The path wins when both are set.
+export const ALTSTREAM_PROXY_ADMIN_SECRET = process.env.ALTSTREAM_PROXY_ADMIN_SECRET || "";
+export const ALTSTREAM_PROXY_ADMIN_SECRET_NAME = process.env.ALTSTREAM_PROXY_ADMIN_SECRET_NAME || "";
+
+// Approvals for AltStream channels. An admin creates altstreamApprovals/{login}; the document
+// existing is the approval. It is keyed by login because the AltStream user id is not known
+// until the owner signs in. The first sign-in creates managedChannels/as:<id> and deletes the
+// approval, so an approval works one time.
+export const ALTSTREAM_APPROVALS_COLLECTION = "altstreamApprovals";
+
+// How long the dashboard trusts a good bot-token check before it asks AltStream again.
+export const ALTSTREAM_STATUS_CACHE_TTL_MS = 5 * 60 * 1000;
 
 // Internal bot configuration
 export const WEBUI_INTERNAL_TOKEN = process.env.WEBUI_INTERNAL_TOKEN || "";
@@ -97,6 +118,17 @@ export const RATE_LIMIT = {
   API: {
     windowMs: 1 * 60 * 1000, // 1 minute
     max: 60, // 60 requests per window
+  },
+  // AltStream sign-in takes a bot token, so it can be guessed at. Strict per IP, plus a cap for
+  // the whole service so a spread-out attack cannot flood the AltStream lookup (60 per minute
+  // per IP for this service's outbound address).
+  ALTSTREAM_LOGIN: {
+    windowMs: 60 * 1000,
+    max: 5,
+  },
+  ALTSTREAM_LOGIN_GLOBAL: {
+    windowMs: 60 * 1000,
+    max: 30,
   },
   // Routes that run an LLM safety check on save. Each request costs a Gemini
   // call, so these are limited far more tightly than ordinary config writes —

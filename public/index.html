@@ -129,6 +129,18 @@
                     <p class="wc-help" data-i18n="page.featureList">Add or remove the bot • Configure commands and stream events • Manage auto-chat and ad alerts • Manage custom commands, timed messages, and daily check-in</p>
                 </div>
 
+                <div class="wc-action" id="altstreamAction">
+                    <button type="button" id="altstreamToggleBtn" class="wc-btn wc-btn--ghost" aria-expanded="false" aria-controls="altstreamForm">
+                        <span data-i18n="page.signInWithAltstream">Sign in with AltStream</span>
+                    </button>
+                    <form id="altstreamForm" class="wc-action" hidden novalidate>
+                        <p class="wc-help" id="altstreamSteps" data-i18n="page.altstreamSteps">In AltStream, open Settings, then Channel Bots. Type the bot name WildcatBot in the bot name box, then select Generate Bot Token. The bot posts in your chat under that name with a BOT badge. Copy the token and paste it here. The dashboard checks the token with AltStream and does not show it again. To end access later, select Revoke next to the token in AltStream.</p>
+                        <label class="wc-help" for="altstreamToken" data-i18n="page.altstreamTokenLabel">AltStream bot token</label>
+                        <input id="altstreamToken" class="wc-field" type="password" name="altstreamToken" autocomplete="off" spellcheck="false" autocapitalize="off" maxlength="200" aria-describedby="altstreamSteps">
+                        <button type="submit" id="altstreamSubmitBtn" class="wc-btn" data-i18n="page.altstreamSubmit">Sign in</button>
+                    </form>
+                </div>
+
                 <p id="loginError" class="wc-code-value" role="alert" aria-live="assertive"
                     style="color:var(--wc-danger); margin:0;"></p>
             </div>
@@ -265,6 +277,7 @@
     </script>
 
     <script type="module" src="js/i18n.js"></script>
+    <script type="module" src="js/altstream-login.js"></script>
 
     <!-- Initialize Lucide Icons -->
     <script>

@@ -131,7 +131,7 @@
             </div>
             <div class="wc-stat">
                 <dt data-i18n="page.statSignedInAs">Signed in as</dt>
-                <dd><span id="twitch-username">loading…</span></dd>
+                <dd><span id="twitch-username">loading…</span> <span id="platform-tag" class="wc-readout" hidden></span></dd>
             </div>
         </dl>
 
@@ -506,18 +506,18 @@
                     <div class="wc-switch-rows">
                         <div class="form-check form-switch mb-2">
                             <input class="form-check-input" type="checkbox" id="stream-greetings-toggle" checked>
-                            <label class="form-check-label" for="stream-greetings-toggle" data-i18n="page.streamEvents.greetingsLabel">Stream Greetings</label>
-                            <small class="d-block text-muted" data-i18n="page.streamEvents.greetingsHelp">Send a greeting when the stream starts and a farewell when the stream ends.</small>
+                            <label class="form-check-label" for="stream-greetings-toggle" data-i18n="page.streamEvents.greetingsLabel" data-i18n-altstream="page.streamEvents.greetingsLabelAltstream">Stream Greetings</label>
+                            <small class="d-block text-muted" data-i18n="page.streamEvents.greetingsHelp" data-i18n-altstream="page.streamEvents.greetingsHelpAltstream">Send a greeting when the stream starts and a farewell when the stream ends.</small>
                         </div>
-                        <div class="form-check form-switch mb-2">
+                        <div class="form-check form-switch mb-2" data-capability="follows">
                             <input class="form-check-input" type="checkbox" id="stream-follows-toggle" checked>
                             <label class="form-check-label" for="stream-follows-toggle" data-i18n="page.streamEvents.followsLabel">New Followers</label>
                             <small class="d-block text-muted" data-i18n="page.streamEvents.followsHelp">Send a greeting when a user follows the channel.</small>
                         </div>
                         <div class="form-check form-switch mb-2">
                             <input class="form-check-input" type="checkbox" id="stream-subscriptions-toggle" checked>
-                            <label class="form-check-label" for="stream-subscriptions-toggle" data-i18n="page.streamEvents.subscriptionsLabel">Subscriptions</label>
-                            <small class="d-block text-muted" data-i18n="page.streamEvents.subscriptionsHelp">Send a greeting for new subscriptions.</small>
+                            <label class="form-check-label" for="stream-subscriptions-toggle" data-i18n="page.streamEvents.subscriptionsLabel" data-i18n-altstream="page.streamEvents.subscriptionsLabelAltstream">Subscriptions</label>
+                            <small class="d-block text-muted" data-i18n="page.streamEvents.subscriptionsHelp" data-i18n-altstream="page.streamEvents.subscriptionsHelpAltstream">Send a greeting for new subscriptions.</small>
                         </div>
                         <div class="form-check form-switch mb-2">
                             <input class="form-check-input" type="checkbox" id="stream-raids-toggle" checked>
@@ -569,7 +569,7 @@
         </div>
 
         <!-- Ad Notifications Section -->
-        <div id="ad-notifications-section">
+        <div id="ad-notifications-section" data-capability="ads">
             <div class="card wc-card">
                 <div class="card-header">
                     <h2 class="wc-card-title mb-0" data-i18n="page.adNotificationsTitle">Ad Notifications</h2>
@@ -597,7 +597,7 @@
                 </div>
                 <div class="card-body">
                     <p class="wc-card-desc">
-                        <span data-i18n="page.checkin.help">Viewers redeem a Channel Point reward to check in daily. <em>This feature requires Twitch Affiliate or Partner status.</em></span>
+                        <span data-i18n="page.checkin.help" data-i18n-altstream="page.checkin.helpAltstream">Viewers redeem a Channel Point reward to check in daily. <em>This feature requires Twitch Affiliate or Partner status.</em></span>
                     </p>
 
                     <div id="checkin-loading" style="display:none;" class="wc-loading">
@@ -612,7 +612,16 @@
                         </div>
 
                         <div id="checkin-config-fields" style="display:none;">
-                            <div class="row mb-2">
+                            <div class="mb-2" data-platform-only="altstream" hidden>
+                                <label for="checkin-reward" class="form-label" data-i18n="page.checkin.reward">AltStream reward</label>
+                                <div class="d-flex gap-2 align-items-center">
+                                    <select class="form-select" id="checkin-reward" aria-describedby="checkin-reward-status"></select>
+                                    <button id="checkin-reward-refresh" class="btn btn-outline-primary btn-sm" type="button" data-i18n="page.checkin.rewardRefresh">Refresh list</button>
+                                </div>
+                                <p id="checkin-reward-status" class="text-muted mt-1 mb-0" role="status" aria-live="polite"></p>
+                                <p class="text-muted mt-1 mb-0" data-i18n="page.checkin.rewardHelp">Create the reward in AltStream first. The dashboard does not create rewards for AltStream.</p>
+                            </div>
+                            <div class="row mb-2" data-platform-only="twitch">
                                 <div class="col-8">
                                     <label for="checkin-title" class="form-label" data-i18n="page.checkin.rewardTitle">Reward Title</label>
                                     <input type="text" class="form-control" id="checkin-title" value="Daily Check-In"
@@ -1126,6 +1135,16 @@
                         <button id="remove-bot-btn" class="wc-btn wc-btn--aside wc-btn--danger" style="display:none;"
                             type="button" data-i18n="page.aside.removeBot">Remove bot from my channel</button>
                         <p class="wc-aside-note" data-i18n="page.aside.removeNote">If you remove the bot, the bot stops posting in your channel. Your settings remain saved. You can add the bot again at any time.</p>
+                    </div>
+                </section>
+
+                <!-- Import from Twitch: shown for AltStream channels only. -->
+                <section class="wc-aside-card" data-platform-only="altstream" hidden>
+                    <header><h2 class="wc-card-title mb-0" data-i18n="page.aside.importTitle">Import from Twitch</h2></header>
+                    <div class="wc-aside-body">
+                        <p class="wc-aside-note" data-i18n="page.aside.importNote">Copy your commands, timers, persona, and game settings from your Twitch channel to this channel. You sign in with Twitch one time. The dashboard only reads your Twitch data. It does not copy chat history, memories, or viewer data. You can import one time.</p>
+                        <button id="import-twitch-btn" class="wc-btn wc-btn--aside" type="button" data-i18n="page.aside.importButton">Import from Twitch</button>
+                        <p id="import-message" class="wc-aside-note" role="status" aria-live="polite"></p>
                     </div>
                 </section>
 

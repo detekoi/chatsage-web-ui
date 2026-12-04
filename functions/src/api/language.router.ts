@@ -18,7 +18,8 @@ import { CHANNEL_LANGUAGES_COLLECTION, BOT_LANGUAGES } from "@/config/constants"
 import { logger } from "@/config/logger";
 import { AuthenticatedRequest } from "@/auth/jwt.middleware";
 import { getChannelStreamLanguage } from "@/twitch";
-import { channelDocKey } from "@/utils/channelKey";
+import { channelDocKey, channelPlatform } from "@/utils/channelKey";
+import { PLATFORM_TWITCH } from "@/utils/platform";
 import { tr } from "@/i18n";
 
 const router = Router();
@@ -57,7 +58,8 @@ router.get("/", async (req: AuthenticatedRequest, res: Response) => {
   try {
     const [snap, detected] = await Promise.all([
       getDb().collection(CHANNEL_LANGUAGES_COLLECTION).doc(channelKey).get(),
-      detectStreamLanguage(channelKey),
+      // The stream language comes from Twitch Helix, so only a Twitch channel has one to detect.
+      channelPlatform(req.user) === PLATFORM_TWITCH ? detectStreamLanguage(channelKey) : Promise.resolve(null),
     ]);
 
     const data = snap.exists ? snap.data() : null;

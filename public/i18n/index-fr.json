@@ -11,6 +11,15 @@
     "signInWithTwitch": "Se connecter avec Twitch",
     "supportMe": "Me soutenir",
     "supportRegion": "Soutien",
-    "supportTitle": "Soutenir parfaitfair"
+    "supportTitle": "Soutenir parfaitfair",
+    "signInWithAltstream": "Se connecter avec AltStream",
+    "altstreamSteps": "Dans AltStream, ouvrez Settings, puis Channel Bots. Tapez WildcatBot dans le champ du nom du bot, puis sélectionnez Generate Bot Token. Le bot écrit dans votre chat sous ce nom avec un badge BOT. Copiez le jeton et collez-le ici. Le tableau de bord vérifie le jeton auprès d'AltStream et ne l'affiche plus ensuite. Pour retirer l'accès plus tard, sélectionnez Revoke à côté du jeton dans AltStream.",
+    "altstreamTokenLabel": "Jeton de bot AltStream",
+    "altstreamSubmit": "Se connecter",
+    "altstreamTokenRequired": "Collez votre jeton de bot AltStream.",
+    "altstreamTokenRevoked": "AltStream n'accepte plus ce jeton. Dans AltStream, ouvrez Settings, puis Channel Bots, et sélectionnez Generate Bot Token. Reconnectez-vous ensuite avec le nouveau jeton.",
+    "altstreamTokenMissing": "Le tableau de bord n'a aucun jeton AltStream pour votre chaîne. Reconnectez-vous avec un jeton de bot.",
+    "signInFailed": "Échec de la connexion.",
+    "networkError": "Erreur réseau. Réessayez."
   }
 }

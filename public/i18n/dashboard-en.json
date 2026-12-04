@@ -3,7 +3,8 @@
         "deleteCheckin": "Delete the Daily Check-In reward from your channel? You cannot undo this action.",
         "deleteItem": "Delete {item}?",
         "resetPersona": "Reset the bot to its default personality? This action deletes your custom text.",
-        "resetGame": "Reset every {game} setting to its default?"
+        "resetGame": "Reset every {game} setting to its default?",
+        "importTwitch": "Copy the setup of your Twitch channel to this channel? You must sign in with Twitch. The dashboard does not change your Twitch channel. You can do this one time."
     },
     "label": {
         "charCounter": "{used} characters",
@@ -21,7 +22,8 @@
         "everyMinutes": "every {minutes}m",
         "soOptionAi": "AI message for !so",
         "soOptionShoutout": "Twitch Shoutout for !so",
-        "soOptionRaid": "Raid shoutout for !so"
+        "soOptionRaid": "Raid shoutout for !so",
+        "soOptionAltstreamShoutout": "AltStream shoutout for !so"
     },
     "page": {
         "adNotifications": {
@@ -42,7 +44,10 @@
             "channelService": "Channel service",
             "quickLinks": "Quick links",
             "removeBot": "Remove bot from my channel",
-            "removeNote": "If you remove the bot, the bot stops posting in your channel. Your settings remain saved. You can add the bot again at any time."
+            "removeNote": "If you remove the bot, the bot stops posting in your channel. Your settings remain saved. You can add the bot again at any time.",
+            "importTitle": "Import from Twitch",
+            "importNote": "Copies your commands, timers, quotes, bot personality, language, auto-chat, stream event, and game settings. Copies the text of your check-in, but the reward is not copied and check-in starts off. Does not copy channel memory, chat history, or viewer data. You sign in with Twitch one time. The dashboard only reads your Twitch data. You can import one time.",
+            "importButton": "Import from Twitch"
         },
         "autoChat": {
             "facts": "Facts/Tips",
@@ -78,7 +83,15 @@
             "help": "Viewers redeem a Channel Point reward to check in daily. <em>This feature requires Twitch Affiliate or Partner status.</em>",
             "responsePlaceholder": "$(user) checked in! Day #$(checkin_count) 🎉",
             "responseTemplate": "Response Template",
-            "rewardTitle": "Reward Title"
+            "rewardTitle": "Reward Title",
+            "helpAltstream": "Viewers redeem a reward that you made in AltStream to check in daily. The dashboard does not create the reward. Choose it from the list.",
+            "reward": "AltStream reward",
+            "rewardRefresh": "Refresh list",
+            "rewardHelp": "Create the reward in AltStream first. Then select Refresh list.",
+            "rewardNone": "Choose a reward",
+            "rewardOption": "{name} ({cost} points)",
+            "rewardMissing": "Saved reward (not in the list)",
+            "rewardNotLoaded": "Saved reward (the list did not load)"
         },
         "checkinTitle": "Daily Check-In",
         "commandsHelp": "If you turn off a command, the bot ignores it in chat. Turn the chat games on or off in the Games tab.",
@@ -122,7 +135,9 @@
                 "twitchShoutout": "Send a Twitch Shoutout",
                 "twitchShoutoutHelp": "Twitch sends it only while your stream is live.",
                 "raidShoutout": "Shout out raiders",
-                "raidShoutoutHelp": "When a streamer raids your channel, the bot sends a !so shoutout for that streamer. The two options above also apply."
+                "raidShoutoutHelp": "When a streamer raids your channel, the bot sends a !so shoutout for that streamer. The two options above also apply.",
+                "altstreamShoutout": "Send an AltStream shoutout card",
+                "altstreamShoutoutHelp": "The bot sends a shoutout card in your AltStream chat."
             }
         },
         "commandsTitle": "Command Settings",
@@ -202,7 +217,11 @@
             "raidsHelp": "Send a greeting when another channel raids the stream.",
             "raidsLabel": "Raids",
             "subscriptionsHelp": "Send a greeting for new subscriptions.",
-            "subscriptionsLabel": "Subscriptions"
+            "subscriptionsLabel": "Subscriptions",
+            "greetingsLabelAltstream": "Stream Greetings and Welcomes",
+            "greetingsHelpAltstream": "Send a greeting when the stream starts and a farewell when the stream ends. Also welcome each viewer who chats for the first time.",
+            "subscriptionsLabelAltstream": "Subscriptions, Tips, and Purchases",
+            "subscriptionsHelpAltstream": "Send a message for new subscriptions, tips, and shop purchases."
         },
         "streamEventsHelp": "AI messages for stream events.",
         "streamEventsTitle": "Stream Events",
@@ -298,7 +317,15 @@
         "savedDev": "{message} (dev mode).",
         "savedDevShort": "Saved (dev mode)",
         "saving": "Saving…",
-        "savingSafetyCheck": "Saving settings and running safety check…"
+        "savingSafetyCheck": "Saving settings and running safety check…",
+        "rewardsLoading": "Loading your AltStream rewards…",
+        "rewardsFailed": "The rewards did not load. Select Refresh list to try again.",
+        "rewardsEmpty": "AltStream lists no rewards for your channel. Create a reward in AltStream, then select Refresh list.",
+        "rewardsLoaded": "{count} rewards loaded.",
+        "importStarting": "Opening Twitch…",
+        "importDev": "Dev mode: on the live site, this button opens Twitch.",
+        "importedOn": "You imported a Twitch channel on {date}.",
+        "imported": "You already imported a Twitch channel."
     },
     "toast": {
         "adNotificationsSaved": "Ad notification settings saved.",
@@ -358,7 +385,14 @@
         "timedGamesSaved": "Timed games settings saved.",
         "loadTimedGamesFailed": "Timed games settings did not load.",
         "deslopSaved": "De-Slop setting saved.",
-        "loadDeslopFailed": "The De-Slop setting did not load."
+        "loadDeslopFailed": "The De-Slop setting did not load.",
+        "importStartFailed": "The import did not start. Try again.",
+        "importDone": "Import done. The dashboard copied {copied} items and skipped {skipped} that already existed.",
+        "importExpired": "The import link expired. Select the button again.",
+        "importDenied": "You did not allow the Twitch sign-in. Nothing was copied.",
+        "importAlready": "You already imported a Twitch channel.",
+        "importMissing": "This channel is not set up for the import. Sign in again.",
+        "importFailed": "The import failed. Nothing was changed. Try again."
     },
     "validation": {
         "checkinCost": "Cost must be between 1 and 999999 points.",
