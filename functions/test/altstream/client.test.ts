@@ -113,7 +113,7 @@ describe("listChannelRewards", () => {
   it("reads name or title and skips entries with no id or name", async () => {
     reply(200, {
       data: {
-        channel: "ashe",
+        channel: "parfaitfair",
         rewards: [
           { id: "r1", name: "Hydrate", cost: 100 },
           { id: 2, title: "Stretch" },
@@ -122,7 +122,7 @@ describe("listChannelRewards", () => {
         ],
       },
     });
-    expect(await listChannelRewards("ashe")).toEqual([
+    expect(await listChannelRewards("parfaitfair")).toEqual([
       { id: "r1", name: "Hydrate", cost: 100 },
       { id: "2", name: "Stretch", cost: null },
     ]);
@@ -130,10 +130,10 @@ describe("listChannelRewards", () => {
 
   it("accepts a top-level list and an empty list, and rejects a body with neither", async () => {
     reply(200, { rewards: [{ id: "a", name: "A" }] });
-    expect(await listChannelRewards("ashe")).toHaveLength(1);
+    expect(await listChannelRewards("parfaitfair")).toHaveLength(1);
     reply(200, { data: { rewards: [] } });
-    expect(await listChannelRewards("ashe")).toEqual([]);
+    expect(await listChannelRewards("parfaitfair")).toEqual([]);
     reply(200, { data: {} });
-    await expect(listChannelRewards("ashe")).rejects.toMatchObject({ kind: "bad_response" });
+    await expect(listChannelRewards("parfaitfair")).rejects.toMatchObject({ kind: "bad_response" });
   });
 });
