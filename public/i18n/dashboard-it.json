@@ -208,6 +208,7 @@
         "signOut": "Disconnettiti",
         "statBot": "Bot",
         "statChannel": "Canale",
+        "statPlatform": "Piattaforma",
         "statSignedInAs": "Connesso come",
         "streamEvents": {
             "followsHelp": "Invia un messaggio di benvenuto quando un utente segue il canale.",

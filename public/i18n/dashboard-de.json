@@ -208,6 +208,7 @@
         "signOut": "Abmelden",
         "statBot": "Bot",
         "statChannel": "Kanal",
+        "statPlatform": "Plattform",
         "statSignedInAs": "Angemeldet als",
         "streamEvents": {
             "followsHelp": "Eine Begrüßung senden, wenn ein Nutzer dem Kanal folgt.",

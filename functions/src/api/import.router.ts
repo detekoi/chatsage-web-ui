@@ -4,9 +4,9 @@
  *   GET  /api/import/twitch        { success, imported, at }   has this channel imported already?
  *   POST /api/import/twitch/start  { success, url }            the address that starts the Twitch login
  *
- * The copy itself runs in the OAuth callback (auth/oauth.router.ts) once the owner has signed in
- * with Twitch, so the dashboard can prove that the same person owns both channels. See
- * altstream/importTwitch.ts for what is copied.
+ * The copy itself runs in the OAuth callback (auth/oauth.router.ts). It runs when someone has
+ * signed in with Twitch in the same browser session that holds the AltStream import ticket. That
+ * is all the flow proves. See altstream/importTwitch.ts for what is copied.
  */
 
 import { Router, Response } from "express";

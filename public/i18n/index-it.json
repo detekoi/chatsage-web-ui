@@ -15,6 +15,7 @@
     "signInWithAltstream": "Accedi con AltStream",
     "altstreamSteps": "In AltStream, apri Settings, poi Channel Bots. Scrivi WildcatBot nel campo del nome del bot, poi seleziona Generate Bot Token. Il bot pubblica nella tua chat con quel nome e un badge BOT. Copia il token e incollalo qui. La dashboard verifica il token con AltStream e non lo mostra più. Per terminare l'accesso in seguito, seleziona Revoke accanto al token in AltStream.",
     "altstreamTokenLabel": "Token bot AltStream",
+    "altstreamShowToken": "Mostra token",
     "altstreamSubmit": "Accedi",
     "altstreamTokenRequired": "Incolla il tuo token bot AltStream.",
     "altstreamTokenRevoked": "AltStream non accetta più questo token. In AltStream, apri Settings, poi Channel Bots, e seleziona Generate Bot Token. Poi accedi di nuovo con il nuovo token.",

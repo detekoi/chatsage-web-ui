@@ -208,6 +208,7 @@
         "signOut": "サインアウト",
         "statBot": "ボット",
         "statChannel": "チャンネル",
+        "statPlatform": "プラットフォーム",
         "statSignedInAs": "サインイン中:",
         "streamEvents": {
             "followsHelp": "ユーザーがチャンネルをフォローしたときに挨拶を送信します。",

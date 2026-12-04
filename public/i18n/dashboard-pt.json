@@ -208,6 +208,7 @@
         "signOut": "Sair",
         "statBot": "Bot",
         "statChannel": "Canal",
+        "statPlatform": "Plataforma",
         "statSignedInAs": "Conectado como",
         "streamEvents": {
             "followsHelp": "Envia uma saudação quando um usuário segue o canal.",
