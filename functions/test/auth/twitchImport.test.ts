@@ -234,11 +234,13 @@ describe("importTwitchChannel", () => {
     expect(persona).not.toHaveProperty("twitchUserId");
   });
 
-  it("drops the Twitch reward from the check-in config and switches it off", async () => {
+  it("drops the Twitch reward, title and cost from the check-in config and switches it off", async () => {
     await run();
     const config = fake.read(`customCommands/${KEY}/checkinConfig/settings`);
     expect(config).toMatchObject({ enabled: false, responseTemplate: "in!", useAi: true, aiPrompt: "p" });
     expect(config).not.toHaveProperty("rewardId");
+    expect(config).not.toHaveProperty("title");
+    expect(config).not.toHaveProperty("cost");
   });
 
   it("drops the run state of timed games", async () => {

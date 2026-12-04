@@ -56,10 +56,15 @@ interface ImportSpec {
 
 const keep = (data: Doc) => data;
 
-/** The check-in settings, minus the Twitch reward, and off until an AltStream reward is chosen. */
+/**
+ * The check-in settings, minus the Twitch reward and its title and cost, and off until an AltStream
+ * reward is chosen. An AltStream config has none of those three fields.
+ */
 const checkinConfig = (data: Doc): Doc => {
   const copy = { ...data };
   delete copy.rewardId;
+  delete copy.title;
+  delete copy.cost;
   copy.enabled = false;
   return copy;
 };

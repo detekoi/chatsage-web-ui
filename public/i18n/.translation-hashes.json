@@ -780,7 +780,8 @@
     "page.streamEvents.greetingsHelpAltstream": "9b9a439790e3398f",
     "page.streamEvents.subscriptionsLabelAltstream": "db599f8521f6c2e2",
     "page.streamEvents.subscriptionsHelpAltstream": "b249990900098866",
-    "page.checkin.rewardNotLoaded": "43e2e324b925b6c1"
+    "page.checkin.rewardNotLoaded": "43e2e324b925b6c1",
+    "page.statPlatform": "c78ffe19571018fb"
   },
   "dashboard:fr": {
     "confirm.deleteCheckin": "fb0eb0a8c41544c1",
@@ -1143,7 +1144,8 @@
     "page.streamEvents.greetingsHelpAltstream": "9b9a439790e3398f",
     "page.streamEvents.subscriptionsLabelAltstream": "db599f8521f6c2e2",
     "page.streamEvents.subscriptionsHelpAltstream": "b249990900098866",
-    "page.checkin.rewardNotLoaded": "43e2e324b925b6c1"
+    "page.checkin.rewardNotLoaded": "43e2e324b925b6c1",
+    "page.statPlatform": "c78ffe19571018fb"
   },
   "dashboard:de": {
     "confirm.deleteCheckin": "fb0eb0a8c41544c1",
@@ -1506,7 +1508,8 @@
     "page.streamEvents.greetingsHelpAltstream": "9b9a439790e3398f",
     "page.streamEvents.subscriptionsLabelAltstream": "db599f8521f6c2e2",
     "page.streamEvents.subscriptionsHelpAltstream": "b249990900098866",
-    "page.checkin.rewardNotLoaded": "43e2e324b925b6c1"
+    "page.checkin.rewardNotLoaded": "43e2e324b925b6c1",
+    "page.statPlatform": "c78ffe19571018fb"
   },
   "dashboard:it": {
     "confirm.deleteCheckin": "fb0eb0a8c41544c1",
@@ -1869,7 +1872,8 @@
     "page.streamEvents.greetingsHelpAltstream": "9b9a439790e3398f",
     "page.streamEvents.subscriptionsLabelAltstream": "db599f8521f6c2e2",
     "page.streamEvents.subscriptionsHelpAltstream": "b249990900098866",
-    "page.checkin.rewardNotLoaded": "43e2e324b925b6c1"
+    "page.checkin.rewardNotLoaded": "43e2e324b925b6c1",
+    "page.statPlatform": "c78ffe19571018fb"
   },
   "dashboard:pt": {
     "confirm.deleteCheckin": "fb0eb0a8c41544c1",
@@ -2232,7 +2236,8 @@
     "page.streamEvents.greetingsHelpAltstream": "9b9a439790e3398f",
     "page.streamEvents.subscriptionsLabelAltstream": "db599f8521f6c2e2",
     "page.streamEvents.subscriptionsHelpAltstream": "b249990900098866",
-    "page.checkin.rewardNotLoaded": "43e2e324b925b6c1"
+    "page.checkin.rewardNotLoaded": "43e2e324b925b6c1",
+    "page.statPlatform": "c78ffe19571018fb"
   },
   "dashboard:ja": {
     "confirm.deleteCheckin": "fb0eb0a8c41544c1",
@@ -2595,7 +2600,8 @@
     "page.streamEvents.greetingsHelpAltstream": "9b9a439790e3398f",
     "page.streamEvents.subscriptionsLabelAltstream": "db599f8521f6c2e2",
     "page.streamEvents.subscriptionsHelpAltstream": "b249990900098866",
-    "page.checkin.rewardNotLoaded": "43e2e324b925b6c1"
+    "page.checkin.rewardNotLoaded": "43e2e324b925b6c1",
+    "page.statPlatform": "c78ffe19571018fb"
   },
   "dashboard:ru": {
     "confirm.deleteCheckin": "fb0eb0a8c41544c1",
@@ -2958,7 +2964,8 @@
     "page.streamEvents.greetingsHelpAltstream": "9b9a439790e3398f",
     "page.streamEvents.subscriptionsLabelAltstream": "db599f8521f6c2e2",
     "page.streamEvents.subscriptionsHelpAltstream": "b249990900098866",
-    "page.checkin.rewardNotLoaded": "43e2e324b925b6c1"
+    "page.checkin.rewardNotLoaded": "43e2e324b925b6c1",
+    "page.statPlatform": "c78ffe19571018fb"
   },
   "index:es": {
     "page.accessLabel": "ec5ba0abb717da87",
@@ -2981,7 +2988,8 @@
     "page.altstreamTokenRevoked": "2c39ea780978f0d7",
     "page.altstreamTokenMissing": "1a2d0d529b7b8495",
     "page.signInFailed": "451132c8190e4a5d",
-    "page.networkError": "052b478fa4eaeadd"
+    "page.networkError": "052b478fa4eaeadd",
+    "page.altstreamShowToken": "2faef0ba40dc420f"
   },
   "index:fr": {
     "page.accessLabel": "ec5ba0abb717da87",
@@ -3004,7 +3012,8 @@
     "page.altstreamTokenRevoked": "2c39ea780978f0d7",
     "page.altstreamTokenMissing": "1a2d0d529b7b8495",
     "page.signInFailed": "451132c8190e4a5d",
-    "page.networkError": "052b478fa4eaeadd"
+    "page.networkError": "052b478fa4eaeadd",
+    "page.altstreamShowToken": "2faef0ba40dc420f"
   },
   "index:de": {
     "page.accessLabel": "ec5ba0abb717da87",
@@ -3027,7 +3036,8 @@
     "page.altstreamTokenRevoked": "2c39ea780978f0d7",
     "page.altstreamTokenMissing": "1a2d0d529b7b8495",
     "page.signInFailed": "451132c8190e4a5d",
-    "page.networkError": "052b478fa4eaeadd"
+    "page.networkError": "052b478fa4eaeadd",
+    "page.altstreamShowToken": "2faef0ba40dc420f"
   },
   "index:it": {
     "page.accessLabel": "ec5ba0abb717da87",
@@ -3050,7 +3060,8 @@
     "page.altstreamTokenRevoked": "2c39ea780978f0d7",
     "page.altstreamTokenMissing": "1a2d0d529b7b8495",
     "page.signInFailed": "451132c8190e4a5d",
-    "page.networkError": "052b478fa4eaeadd"
+    "page.networkError": "052b478fa4eaeadd",
+    "page.altstreamShowToken": "2faef0ba40dc420f"
   },
   "index:pt": {
     "page.accessLabel": "ec5ba0abb717da87",
@@ -3073,7 +3084,8 @@
     "page.altstreamTokenRevoked": "2c39ea780978f0d7",
     "page.altstreamTokenMissing": "1a2d0d529b7b8495",
     "page.signInFailed": "451132c8190e4a5d",
-    "page.networkError": "052b478fa4eaeadd"
+    "page.networkError": "052b478fa4eaeadd",
+    "page.altstreamShowToken": "2faef0ba40dc420f"
   },
   "index:ja": {
     "page.accessLabel": "ec5ba0abb717da87",
@@ -3096,7 +3108,8 @@
     "page.altstreamTokenRevoked": "2c39ea780978f0d7",
     "page.altstreamTokenMissing": "1a2d0d529b7b8495",
     "page.signInFailed": "451132c8190e4a5d",
-    "page.networkError": "052b478fa4eaeadd"
+    "page.networkError": "052b478fa4eaeadd",
+    "page.altstreamShowToken": "2faef0ba40dc420f"
   },
   "index:ru": {
     "page.accessLabel": "ec5ba0abb717da87",
@@ -3119,6 +3132,7 @@
     "page.altstreamTokenRevoked": "2c39ea780978f0d7",
     "page.altstreamTokenMissing": "1a2d0d529b7b8495",
     "page.signInFailed": "451132c8190e4a5d",
-    "page.networkError": "052b478fa4eaeadd"
+    "page.networkError": "052b478fa4eaeadd",
+    "page.altstreamShowToken": "2faef0ba40dc420f"
   }
 }

@@ -15,6 +15,7 @@
     "signInWithAltstream": "Войти через AltStream",
     "altstreamSteps": "В AltStream откройте Settings, затем Channel Bots. Введите WildcatBot в поле имени бота и нажмите Generate Bot Token. Бот будет писать в ваш чат под этим именем со значком BOT. Скопируйте токен и вставьте его сюда. Панель проверит токен в AltStream и больше его не покажет. Чтобы закрыть доступ позже, нажмите Revoke рядом с токеном в AltStream.",
     "altstreamTokenLabel": "Токен бота AltStream",
+    "altstreamShowToken": "Показать токен",
     "altstreamSubmit": "Войти",
     "altstreamTokenRequired": "Вставьте токен бота AltStream.",
     "altstreamTokenRevoked": "AltStream больше не принимает этот токен. В AltStream откройте Settings, затем Channel Bots и нажмите Generate Bot Token. Затем войдите снова с новым токеном.",

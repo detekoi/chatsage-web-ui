@@ -208,6 +208,7 @@
     "signOut": "Cerrar sesión",
     "statBot": "Bot",
     "statChannel": "Canal",
+    "statPlatform": "Plataforma",
     "statSignedInAs": "Sesión iniciada como",
     "streamEvents": {
       "followsHelp": "Envía un saludo cuando un usuario sigue el canal.",

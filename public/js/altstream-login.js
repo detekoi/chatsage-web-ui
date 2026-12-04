@@ -28,6 +28,16 @@ function messageForCode(code) {
     }
 }
 
+// The name of the toggle stays "Show token". aria-pressed carries the state.
+const tokenToggle = document.getElementById('altstreamTokenToggle');
+if (tokenToggle && tokenInput) {
+    tokenToggle.addEventListener('click', () => {
+        const show = tokenInput.type === 'password';
+        tokenInput.type = show ? 'text' : 'password';
+        tokenToggle.setAttribute('aria-pressed', String(show));
+    });
+}
+
 if (toggleBtn && form) {
     toggleBtn.addEventListener('click', () => {
         const open = form.hidden;
@@ -87,5 +97,10 @@ function showReason() {
 }
 if (reason) {
     showReason();
+    // Only an AltStream reason has text. Open the form so the person can paste a new token.
+    if (messageForCode(reason) && form && toggleBtn) {
+        form.hidden = false;
+        toggleBtn.setAttribute('aria-expanded', 'true');
+    }
     document.addEventListener('i18n:changed', showReason);
 }

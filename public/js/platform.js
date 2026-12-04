@@ -55,9 +55,6 @@ export function applyPlatformToPage() {
         retranslate(el);
     });
 
-    const tag = document.getElementById('platform-tag');
-    if (tag) {
-        tag.hidden = !isAltstream();
-        if (isAltstream()) tag.textContent = platformName();
-    }
+    const nameEl = document.getElementById('platform-name');
+    if (nameEl) nameEl.textContent = platformName();
 }
