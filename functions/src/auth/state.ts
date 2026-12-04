@@ -6,11 +6,14 @@
  * `frontendRedirect` — travels in a server-set HttpOnly cookie instead, so it
  * cannot be edited by whoever hits the callback.
  *
- * The cookie is deliberately not signed. A signature would only prove that we
- * minted the value, and an attacker can mint one by running the flow himself,
- * so it blocks nothing here. What defends this cookie is the nonce entropy,
+ * The cookie carries a MAC (message authentication code) over the nonce and the
+ * payload, made with a key that only this server has. The payload of an import
+ * names the AltStream channel that receives the copy, so the callback must know
+ * that this server wrote it. Without the MAC, a caller can write the cookie
+ * header by hand and name any channel. The nonce is inside the MAC, so a payload
+ * cannot move to a different nonce. The other defenses stay: the nonce entropy,
  * HttpOnly + Secure + SameSite=Lax, host-only scope, the ten-minute lifetime,
- * single use, and the timing-safe comparison below.
+ * single use, and the timing-safe comparisons below.
  *
  * The cookie name is forced on us: `api.wildcat.chat` and `bot.wildcat.chat`
  * are Firebase Hosting sites that rewrite to this Function, and Hosting strips
@@ -20,8 +23,8 @@
  */
 
 import { Request, Response } from "express";
-import { randomBytes, timingSafeEqual } from "crypto";
-import { IS_TEST } from "@/config/constants";
+import { createHmac, randomBytes, timingSafeEqual } from "crypto";
+import { IS_TEST, JWT_SECRET } from "@/config/constants";
 
 /** Forced by Firebase Hosting — see the module comment. */
 export const STATE_COOKIE_NAME = "__session";
@@ -44,13 +47,28 @@ export interface OAuthStatePayload {
    * Twitch channel setup. The callback then makes no Twitch session.
    */
   i?: "import";
-  /** With `i`: the AltStream session's user ID ("as:<id>"), from the signed import ticket. */
+  /**
+   * With `i`: the AltStream session's user ID ("as:<id>"), from the signed import ticket. The
+   * cookie MAC protects it, so the callback can trust it.
+   */
   u?: string;
 }
 
 interface StoredState {
   n: string;
   p: OAuthStatePayload;
+  /** MAC over `n` and `p`. See the module comment. */
+  m: string;
+}
+
+/**
+ * The MAC of a nonce and a payload. The key comes from the session secret with its own label, so
+ * a MAC can never be used as a session token or as an import ticket. The payload fields go in by
+ * name, in a fixed order, so the result does not depend on the key order of the parsed cookie.
+ */
+function stateMac(nonce: string, payload: OAuthStatePayload): string {
+  const message = JSON.stringify([nonce, payload.r, payload.i ?? null, payload.u ?? null]);
+  return createHmac("sha256", `${JWT_SECRET}:oauth-state`).update(message).digest("hex");
 }
 
 export type StateFailureReason =
@@ -96,7 +114,7 @@ function cookieOptions() {
  */
 export function issueState(res: Response, payload: OAuthStatePayload): string {
   const nonce = randomBytes(32).toString("hex");
-  const stored: StoredState = { n: nonce, p: payload };
+  const stored: StoredState = { n: nonce, p: payload, m: stateMac(nonce, payload) };
 
   res.cookie(STATE_COOKIE_NAME, JSON.stringify(stored), {
     ...cookieOptions(),
@@ -137,6 +155,11 @@ export function consumeState(req: Request, res: Response): StateResult {
   // The import fields travel together or not at all.
   const hasImport = stored.p.i !== undefined || stored.p.u !== undefined;
   if (hasImport && (stored.p.i !== "import" || typeof stored.p.u !== "string")) {
+    return { ok: false, reason: "malformed_cookie" };
+  }
+
+  // The MAC comes first: a cookie that this server did not write is not a state at all.
+  if (typeof stored.m !== "string" || !nonceMatches(stateMac(stored.n, stored.p), stored.m)) {
     return { ok: false, reason: "malformed_cookie" };
   }
 

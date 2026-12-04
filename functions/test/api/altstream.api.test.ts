@@ -31,6 +31,7 @@ jest.mock("@/twitch", () => ({
   addModerator: jest.fn(),
   getUserIdFromUsername: jest.fn(),
   getChannelStreamLanguage: jest.fn(),
+  ensureAdBreakSubscription: jest.fn().mockResolvedValue(undefined),
 }));
 jest.mock("@/utils/promptSafety", () => ({
   screenPromptField: jest.fn().mockResolvedValue(null),
@@ -51,6 +52,8 @@ import botRouter from "@/api/bot.router";
 import authStatusRouter from "@/api/authStatus.router";
 import checkinRouter from "@/api/checkin.router";
 import importRouter from "@/api/import.router";
+import autoChatRouter from "@/api/autoChat.router";
+import { ensureAdBreakSubscription } from "@/twitch";
 import { AltstreamApiError, lookupBotToken, listChannelRewards } from "@/altstream/client";
 import { registerSubscription, removeSubscription } from "@/altstream/proxy";
 import { clearAltstreamSessionCache } from "@/altstream/session";
@@ -79,6 +82,7 @@ function app() {
   a.use("/auth", authStatusRouter);
   a.use("/checkin", checkinRouter);
   a.use("/import", importRouter);
+  a.use("/auto-chat", autoChatRouter);
   return a;
 }
 
@@ -271,6 +275,30 @@ describe("check-in for an AltStream session", () => {
     expect(res.status).toBe(200);
     expect(fake.read(`customCommands/${KEY}/checkinConfig/settings`)).toMatchObject({ enabled: false, altstreamRewardId: "r1" });
     expect(getValidTwitchTokenForUser).not.toHaveBeenCalled();
+  });
+});
+
+describe("auto-chat for an AltStream session", () => {
+  it("refuses ads: true, writes nothing, and does not call Twitch", async () => {
+    const res = await request(app()).post("/auto-chat").set(auth(altToken)).send({ mode: "low", categories: { ads: true } });
+    expect(res.status).toBe(403);
+    expect(res.body.code).toBe("platform_unsupported");
+    expect(fake.read(`autoChatConfigs/${KEY}`)).toBeUndefined();
+    expect(ensureAdBreakSubscription).not.toHaveBeenCalled();
+  });
+
+  it("saves with ads: false, as the dashboard sends it, and does not call Twitch", async () => {
+    const res = await request(app()).post("/auto-chat").set(auth(altToken)).send({ mode: "low", categories: { greetings: true, ads: false } });
+    expect(res.status).toBe(200);
+    expect(fake.read(`autoChatConfigs/${KEY}`)).toMatchObject({ mode: "low", categories: { greetings: true, ads: false } });
+    expect(ensureAdBreakSubscription).not.toHaveBeenCalled();
+  });
+
+  it("still lets a Twitch session change ads", async () => {
+    fake.seed("managedChannels/123456", { channelName: "parfaitfair", isActive: true });
+    const res = await request(app()).post("/auto-chat").set(auth(twitchToken)).send({ categories: { ads: true } });
+    expect(res.status).toBe(200);
+    expect(ensureAdBreakSubscription).toHaveBeenCalledWith("123456", true);
   });
 });
 

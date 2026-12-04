@@ -11,8 +11,10 @@ jest.mock("@/config/logger", () => ({
 }));
 
 const mockWhere = jest.fn();
+const mockDoc = jest.fn();
+const mockCollection = jest.fn((_name?: string) => ({ where: mockWhere, doc: mockDoc }));
 jest.mock("@/config/database", () => ({
-  getDb: () => ({ collection: () => ({ where: mockWhere }) }),
+  getDb: () => ({ collection: (name: string) => mockCollection(name) }),
 }));
 
 jest.mock("@/tokens", () => ({
@@ -108,7 +110,11 @@ describe("token layer backstop", () => {
     jest.resetModules();
     const { getValidTwitchTokenForUser: real, clearUserTokens } = jest.requireActual("@/tokens/token.service");
     await expect(real("as:usr_1")).rejects.toMatchObject({ code: "platform_unsupported", statusCode: 403 });
+    mockCollection.mockClear();
     await expect(clearUserTokens("as:usr_1")).resolves.toBe(false);
+    // The token layer reaches a document through collection().doc(), so those are the calls to watch.
+    expect(mockCollection).not.toHaveBeenCalled();
+    expect(mockDoc).not.toHaveBeenCalled();
     expect(mockWhere).not.toHaveBeenCalled();
   });
 });

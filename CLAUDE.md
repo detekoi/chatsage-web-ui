@@ -72,6 +72,11 @@ lives in `.css-baseline/` and is not committed. The script is synced from
   sign-in on it and `js/api.js` calls it, and `app.wildcat.chat` redirects to
   it. The OAuth state cookie is host-only and the session lives in
   `localStorage`, so all four have to agree; change them together.
+- The OAuth state cookie (`functions/src/auth/state.ts`) carries a MAC made with
+  a key from the session secret. The callback rejects a cookie with no MAC or a
+  wrong MAC. The cookie of an import names the AltStream channel that receives
+  the copy. Never read a field from this cookie before `consumeState()` accepts
+  it. Add each new payload field to `stateMac()`.
 - Channel-scoped Firestore documents (timers, custom commands, command
   settings, auto-chat, language, check-in, personas, game configs) are keyed by the
   broadcaster's ID via `channelDocKey(req.user)` in
@@ -96,9 +101,10 @@ lives in `.css-baseline/` and is not committed. The script is synced from
   channel has the `broadcaster` role. If AltStream names a creator of the token,
   that creator is the owner. A first sign-in needs the document `altstreamApprovals/{login}`
   (`twitch-knowledge-bot/scripts/approve-altstream-channel.js` writes it). The sign-in
-  then creates `managedChannels/as:<id>` and stores the token at
+  then creates `managedChannels/as:<id>`, deletes the approval and stores the token at
   `users/{as:<id>}/private/altstream`. Never log the token. The route has a limit per IP
-  (5 a minute) and a limit for the whole service (30 a minute).
+  (5 a minute) and a limit for the whole service (30 a minute). An approval works one
+  time. To revoke a channel, delete its `managedChannels` document.
 - `/api/auth/status` re-checks an AltStream session against the stored token, with a
   five-minute cache. A removed token gives 401 with `altstream_token_revoked` or
   `altstream_token_missing`. If AltStream does not answer, the session stays.

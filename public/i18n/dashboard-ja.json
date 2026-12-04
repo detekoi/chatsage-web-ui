@@ -90,7 +90,8 @@
             "rewardHelp": "先にAltStreamでリワードを作成してから、「リストを更新」を選択してください。",
             "rewardNone": "リワードを選択",
             "rewardOption": "{name}（{cost}ポイント）",
-            "rewardMissing": "保存済みのリワード（リスト外）"
+            "rewardMissing": "保存済みのリワード（リスト外）",
+            "rewardNotLoaded": "保存済みの報酬（リストを読み込めませんでした）"
         },
         "checkinTitle": "デイリーチェックイン",
         "commandsHelp": "コマンドをオフにすると、Botはチャット内でそれを無視します。チャットゲームのオン/オフは「ゲーム」タブで切り替えられます。",

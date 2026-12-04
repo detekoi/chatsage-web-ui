@@ -8,7 +8,7 @@
  *
  *   1. allow-list: managedChannels/as:<id> must exist, or altstreamApprovals/<login> must (an
  *      admin makes that one before the id is known); the first sign-in then creates the managed
- *      channel document. Otherwise the answer is `not_authorized`, as for Twitch.
+ *      channel document and deletes the approval, so an approval works one time. Otherwise the answer is `not_authorized`, as for Twitch.
  *   2. keep the token at users/{as:id}/private/altstream (the chatbot reads it), only after step 1.
  *   3. issue the session. The session token is in the JSON answer: it travels in the response
  *      body of a POST that only our own page can read (CORS), never in a URL, so the one-time
@@ -68,21 +68,33 @@ router.post("/token", async (req: Request, res: Response) => {
 
     const db = getDb();
     const channelRef = managedChannelRef(db, identity);
-    const existing = await channelRef.get();
-
-    if (!existing.exists) {
-      // Approvals are made before the id is known, so they are keyed by login.
-      const approval = await db.collection(ALTSTREAM_APPROVALS_COLLECTION).doc(identity.userLogin).get();
-      if (!approval.exists) {
-        logger.warn("AltStream channel not approved", { login: identity.userLogin, userId: identity.userId });
-        return res.status(403).json({
-          success: false,
-          code: "not_authorized",
-          message: tr(req, "api.bot.ChannelNotOnAllow", {}, "Your channel is not on the allow-list. Contact me for access: https://parfaitfair.com/#contact"),
-        });
+    // The check and the first write run in one transaction. The first sign-in uses the approval
+    // up: it creates the channel and deletes the approval together. An admin can then revoke a
+    // channel by deleting its managedChannels document, and a login that changes hands does not
+    // carry an old approval to its new owner.
+    const approvalRef = db.collection(ALTSTREAM_APPROVALS_COLLECTION).doc(identity.userLogin);
+    const { approved, wasActive } = await db.runTransaction(async (tx) => {
+      const existing = await tx.get(channelRef);
+      if (existing.exists) {
+        // Update only. The channel stays as the admin and the dashboard left it.
+        tx.set(
+          channelRef,
+          {
+            ...platformFieldsFor(identity),
+            channelName: identity.userLogin,
+            displayName: identity.displayName,
+            lastLoginAt: FieldValue.serverTimestamp(),
+          },
+          { merge: true },
+        );
+        return { approved: true, wasActive: existing.data()?.isActive === true };
       }
 
-      await channelRef.set({
+      // Approvals are made before the id is known, so they are keyed by login.
+      const approval = await tx.get(approvalRef);
+      if (!approval.exists) return { approved: false, wasActive: false };
+
+      tx.set(channelRef, {
         ...platformFieldsFor(identity),
         channelName: identity.userLogin,
         displayName: identity.displayName,
@@ -90,18 +102,17 @@ router.post("/token", async (req: Request, res: Response) => {
         createdAt: FieldValue.serverTimestamp(),
         lastLoginAt: FieldValue.serverTimestamp(),
       });
-      logger.info("AltStream channel approved and created", { login: identity.userLogin, userId: identity.userId });
-    } else {
-      // Update only. The channel stays as the admin and the dashboard left it.
-      await channelRef.set(
-        {
-          ...platformFieldsFor(identity),
-          channelName: identity.userLogin,
-          displayName: identity.displayName,
-          lastLoginAt: FieldValue.serverTimestamp(),
-        },
-        { merge: true },
-      );
+      tx.delete(approvalRef);
+      return { approved: true, wasActive: false };
+    });
+
+    if (!approved) {
+      logger.warn("AltStream channel not approved", { login: identity.userLogin, userId: identity.userId });
+      return res.status(403).json({
+        success: false,
+        code: "not_authorized",
+        message: tr(req, "api.bot.ChannelNotOnAllow", {}, "Your channel is not on the allow-list. Contact me for access: https://parfaitfair.com/#contact"),
+      });
     }
 
     // A new token replaces the old one. When the bot is already on, the proxy must learn it, or
@@ -113,7 +124,7 @@ router.post("/token", async (req: Request, res: Response) => {
       tokenId: identity.tokenId,
       tokenPrefix: identity.tokenPrefix,
     });
-    if (existing.exists && existing.data()?.isActive === true && previous?.tokenId !== identity.tokenId) {
+    if (wasActive && previous?.tokenId !== identity.tokenId) {
       const proxy = await registerSubscription(identity.userLogin, identity.botToken);
       if (!proxy.ok) {
         logger.warn("Could not give the AltStream proxy the new bot token", { login: identity.userLogin, error: proxy.error });

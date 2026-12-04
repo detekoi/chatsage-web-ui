@@ -311,13 +311,15 @@ router.delete("/", async (req: AuthenticatedRequest, res: Response) => {
       }
     }
 
-    // Disable locally
-    await getCheckinConfigRef(broadcasterId).set({
+    // Disable locally. `rewardId` is written only to clear it: an AltStream document has no
+    // `rewardId`, and Firestore refuses a field with the value `undefined`.
+    const disabled: Record<string, unknown> = {
       ...existingConfig,
       enabled: false,
-      rewardId: twitchDeleted ? null : rewardId,
       updatedAt: FieldValue.serverTimestamp(),
-    }, { merge: true });
+    };
+    if (twitchDeleted) disabled.rewardId = null;
+    await getCheckinConfigRef(broadcasterId).set(disabled, { merge: true });
 
     return res.json({
       success: true,

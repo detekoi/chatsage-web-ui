@@ -90,7 +90,8 @@
             "rewardHelp": "Crie a recompensa na AltStream primeiro. Depois, selecione Atualizar lista.",
             "rewardNone": "Escolha uma recompensa",
             "rewardOption": "{name} ({cost} pontos)",
-            "rewardMissing": "Recompensa salva (fora da lista)"
+            "rewardMissing": "Recompensa salva (fora da lista)",
+            "rewardNotLoaded": "Recompensa salva (a lista não carregou)"
         },
         "checkinTitle": "Check-In Diário",
         "commandsHelp": "Se você desativar um comando, o bot vai ignorá-lo no chat. Ative ou desative os jogos do chat na aba Jogos.",

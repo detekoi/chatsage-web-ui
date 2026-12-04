@@ -18,6 +18,38 @@ export class FakeFirestore {
   collection(name: string) {
     return makeCollection(this, name);
   }
+
+  /** Runs the callback one time. Reads are direct, and writes apply after the callback returns. */
+  async runTransaction<T>(fn: (tx: FakeTransaction) => Promise<T>): Promise<T> {
+    const writes: Array<() => Promise<void>> = [];
+    const tx: FakeTransaction = {
+      get: (ref) => ref.get(),
+      set: (ref, data, options) => void writes.push(() => ref.set(data, options)),
+      create: (ref, data) => void writes.push(() => ref.create(data)),
+      update: (ref, data) => void writes.push(() => ref.update(data)),
+      delete: (ref) => void writes.push(() => ref.delete()),
+    };
+    const result = await fn(tx);
+    for (const write of writes) await write();
+    return result;
+  }
+}
+
+type FakeDoc = ReturnType<typeof makeDoc>;
+interface FakeTransaction {
+  get(ref: FakeDoc): ReturnType<FakeDoc["get"]>;
+  set(ref: FakeDoc, data: Record<string, unknown>, options?: { merge?: boolean }): void;
+  create(ref: FakeDoc, data: Record<string, unknown>): void;
+  update(ref: FakeDoc, data: Record<string, unknown>): void;
+  delete(ref: FakeDoc): void;
+}
+
+/** Real Firestore refuses a field with the value `undefined`, at any depth. The fake does too. */
+function rejectUndefined(data: unknown, at = "") {
+  if (data === undefined) throw new Error(`Cannot use "undefined" as a Firestore value (found in field "${at}")`);
+  if (data && typeof data === "object" && Object.getPrototypeOf(data) === Object.prototype) {
+    for (const [key, value] of Object.entries(data)) rejectUndefined(value, at ? `${at}.${key}` : key);
+  }
 }
 
 function makeCollection(db: FakeFirestore, path: string) {
@@ -44,13 +76,16 @@ function makeDoc(db: FakeFirestore, path: string) {
       return { exists: data !== undefined, id: path.split("/").pop(), data: () => (data ? { ...data } : undefined) };
     },
     set: async (data: Record<string, unknown>, options?: { merge?: boolean }) => {
+      rejectUndefined(data);
       db.store.set(path, options?.merge ? { ...(db.store.get(path) ?? {}), ...data } : { ...data });
     },
     update: async (data: Record<string, unknown>) => {
+      rejectUndefined(data);
       if (!db.store.has(path)) throw new Error("NOT_FOUND");
       db.store.set(path, { ...db.store.get(path), ...data });
     },
     create: async (data: Record<string, unknown>) => {
+      rejectUndefined(data);
       if (db.store.has(path)) throw Object.assign(new Error("ALREADY_EXISTS"), { code: 6 });
       db.store.set(path, { ...data });
     },

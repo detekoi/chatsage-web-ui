@@ -90,7 +90,8 @@
             "rewardHelp": "Erstelle die Belohnung zuerst in AltStream. Wähle dann „Liste aktualisieren“.",
             "rewardNone": "Belohnung wählen",
             "rewardOption": "{name} ({cost} Punkte)",
-            "rewardMissing": "Gespeicherte Belohnung (nicht in der Liste)"
+            "rewardMissing": "Gespeicherte Belohnung (nicht in der Liste)",
+            "rewardNotLoaded": "Gespeicherte Belohnung (Liste wurde nicht geladen)"
         },
         "checkinTitle": "Täglicher Check-In",
         "commandsHelp": "Wenn du einen Befehl ausschaltest, ignoriert der Bot ihn im Chat. Chat-Spiele kannst du im Spiele-Tab ein- oder ausschalten.",

@@ -85,8 +85,8 @@ function buildTwitchAuthUrl(
  */
 router.get("/twitch", (req: Request, res: Response) => {
   // Import: a signed-in AltStream channel proves it also owns a Twitch channel, to copy its setup.
-  // The ticket (see ./importTicket) names the AltStream user. The state cookie carries that, so
-  // the callback does not take it from the query. No Twitch scope is asked for: the import only
+  // The ticket (see ./importTicket) names the AltStream user. The state cookie carries that under
+  // a MAC (see ./state), so the callback takes it from neither the query nor a hand-made cookie. No Twitch scope is asked for: the import only
   // needs to know who signed in.
   if (req.query.intent === "import") {
     const altstreamUserId = readImportTicket(req.query.ticket);

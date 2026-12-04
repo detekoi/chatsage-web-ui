@@ -55,8 +55,11 @@ export function initImport() {
     });
 }
 
-/** Shows whether this channel already imported, and turns the button off when it did. */
-export async function loadImportState() {
+/**
+ * Shows whether this channel already imported, and turns the button off when it did. With
+ * `keepMessage`, the message on the page stays: it is the result of the import that just ran.
+ */
+export async function loadImportState({ keepMessage = false } = {}) {
     if (!importBtn || !isAltstream()) return;
     if (DEV_MODE) return;
 
@@ -65,6 +68,7 @@ export async function loadImportState() {
         const data = await readJson(res);
         if (data.success && data.imported) {
             importBtn.disabled = true;
+            if (keepMessage) return;
             const when = data.at ? new Date(data.at).toLocaleDateString(getLanguage()) : '';
             setImportMessage(when
                 ? t('status.importedOn', { date: when }, `You imported a Twitch channel on ${when}.`)
@@ -75,12 +79,15 @@ export async function loadImportState() {
     }
 }
 
-/** Reads the result that the server put in the address, shows it, and takes it out of the address. */
+/**
+ * Reads the result that the server put in the address, shows it, and takes it out of the address.
+ * @returns {'ok'|'failed'|null} The result that it showed, or null when the address had none.
+ */
 export function showImportResult() {
-    if (!importMessageEl) return;
+    if (!importMessageEl) return null;
     const params = new URLSearchParams(window.location.search);
     const outcome = params.get('import');
-    if (!outcome) return;
+    if (!outcome) return null;
 
     let text;
     let type;
@@ -108,4 +115,5 @@ export function showImportResult() {
     for (const key of ['import', 'copied', 'skipped', 'reason']) params.delete(key);
     const query = params.toString();
     window.history.replaceState({}, '', window.location.pathname + (query ? `?${query}` : '') + window.location.hash);
+    return outcome === 'ok' ? 'ok' : 'failed';
 }

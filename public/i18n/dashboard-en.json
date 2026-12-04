@@ -90,7 +90,8 @@
             "rewardHelp": "Create the reward in AltStream first. Then select Refresh list.",
             "rewardNone": "Choose a reward",
             "rewardOption": "{name} ({cost} points)",
-            "rewardMissing": "Saved reward (not in the list)"
+            "rewardMissing": "Saved reward (not in the list)",
+            "rewardNotLoaded": "Saved reward (the list did not load)"
         },
         "checkinTitle": "Daily Check-In",
         "commandsHelp": "If you turn off a command, the bot ignores it in chat. Turn the chat games on or off in the Games tab.",

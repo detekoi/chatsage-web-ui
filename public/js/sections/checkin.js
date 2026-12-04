@@ -74,8 +74,9 @@ export function initCheckin() {
 }
 
 /**
- * Fills the reward list from AltStream and selects `selectedId`. A saved reward that AltStream no
- * longer lists stays in the list, marked, so the saved choice is not lost silently.
+ * Fills the reward list from AltStream and selects `selectedId`. A saved reward stays in the list,
+ * marked, when AltStream no longer lists it and when the list did not load. The saved choice is
+ * then not lost silently, and a later save does not clear it.
  */
 async function loadRewards(selectedId = '') {
     checkinRewardRefreshBtn.disabled = true;
@@ -114,10 +115,12 @@ async function loadRewards(selectedId = '') {
         checkinRewardEl.appendChild(option);
     }
 
-    if (selectedId && !rewards.some(reward => reward.id === selectedId) && !failed) {
+    if (selectedId && !rewards.some(reward => reward.id === selectedId)) {
         const missing = document.createElement('option');
         missing.value = selectedId;
-        missing.textContent = t('page.checkin.rewardMissing', {}, 'Saved reward (not in the list)');
+        missing.textContent = failed
+            ? t('page.checkin.rewardNotLoaded', {}, 'Saved reward (the list did not load)')
+            : t('page.checkin.rewardMissing', {}, 'Saved reward (not in the list)');
         checkinRewardEl.appendChild(missing);
     }
     checkinRewardEl.value = selectedId || '';

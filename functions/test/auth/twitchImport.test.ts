@@ -151,11 +151,39 @@ describe("GET /twitch/callback with intent=import", () => {
     expect(storeTwitchRefreshToken).not.toHaveBeenCalled();
     expect(res.headers.location).not.toContain("code=");
     expect(res.headers.location).not.toContain("session_token");
-    expect(fake.read("authExchangeCodes/x")).toBeUndefined();
+    expect((await fake.collection("authExchangeCodes").get()).empty).toBe(true);
 
     expect(fake.read(`managedChannels/${KEY}`)).toMatchObject({ importedFromTwitch: { twitchUserId: TWITCH_ID, at: "SERVER_TIMESTAMP" } });
     // The Twitch channel's own managed doc is untouched.
     expect(fake.read(`managedChannels/${TWITCH_ID}`)).toEqual({ twitchUserId: TWITCH_ID, channelName: "bobby", isActive: true });
+  });
+
+  it("refuses a state cookie that this server did not write, and copies nothing", async () => {
+    // A caller writes the cookie by hand: it picks the nonce and names a channel that is not its own.
+    const nonce = "a".repeat(64);
+    const forged = encodeURIComponent(JSON.stringify({ n: nonce, p: { r: "/", i: "import", u: KEY } }));
+    const res = await request(app()).get("/twitch/callback")
+      .set("Cookie", `${STATE_COOKIE_NAME}=${forged}`).query({ code: "good-code", state: nonce });
+
+    expect(res.status).toBe(302);
+    expect(res.headers.location).toContain("error=invalid_state");
+    expect(mockPost).not.toHaveBeenCalled();
+    expect(fake.read(`managedChannels/${KEY}`)).not.toHaveProperty("importedFromTwitch");
+    expect(fake.read(`customCommands/${KEY}`)).toBeUndefined();
+  });
+
+  it("refuses a real state cookie whose import target was changed", async () => {
+    const a = app();
+    const start = await request(a).get("/twitch").query({ intent: "import", ticket: createImportTicket(KEY) });
+    const nonce = new URL(start.headers.location).searchParams.get("state") as string;
+    const raw = ((start.headers["set-cookie"] as unknown as string[]).find((c) => c.startsWith(`${STATE_COOKIE_NAME}=`)) as string).split(";")[0];
+    const stored = JSON.parse(decodeURIComponent(raw.split("=").slice(1).join("=")));
+    stored.p.u = "as:11111111-2222-3333-4444-555555555555";
+    const res = await request(a).get("/twitch/callback")
+      .set("Cookie", `${STATE_COOKIE_NAME}=${encodeURIComponent(JSON.stringify(stored))}`).query({ code: "good-code", state: nonce });
+
+    expect(res.headers.location).toContain("error=invalid_state");
+    expect(mockPost).not.toHaveBeenCalled();
   });
 
   it("goes back to the dashboard with a failed flag when Twitch denies the login", async () => {

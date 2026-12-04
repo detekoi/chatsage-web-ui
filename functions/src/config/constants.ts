@@ -52,7 +52,8 @@ export const ALTSTREAM_PROXY_ADMIN_SECRET_NAME = process.env.ALTSTREAM_PROXY_ADM
 
 // Approvals for AltStream channels. An admin creates altstreamApprovals/{login}; the document
 // existing is the approval. It is keyed by login because the AltStream user id is not known
-// until the owner signs in. The first sign-in creates managedChannels/as:<id>.
+// until the owner signs in. The first sign-in creates managedChannels/as:<id> and deletes the
+// approval, so an approval works one time.
 export const ALTSTREAM_APPROVALS_COLLECTION = "altstreamApprovals";
 
 // How long the dashboard trusts a good bot-token check before it asks AltStream again.

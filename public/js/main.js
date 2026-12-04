@@ -121,8 +121,11 @@ async function initializeDashboard() {
 
             if (statusData.success) {
                 updateBotStatusUI(statusData.isActive);
-                showImportResult();
-                loadImportState();
+                // After a good import the page already knows the state, so it asks for nothing.
+                // After a failed one it still asks, to turn the button off for a channel that
+                // imported before, but it keeps the failure message.
+                const importResult = showImportResult();
+                if (importResult !== 'ok') loadImportState({ keepMessage: importResult === 'failed' });
             } else {
                 // statusData.message is server-authored and still English.
                 showActionToast(t('toast.errorPrefix', { message: statusData.message }, `Error: ${statusData.message}`), 'danger', 0);

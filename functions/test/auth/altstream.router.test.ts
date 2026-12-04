@@ -84,6 +84,19 @@ describe("POST /auth/altstream/token", () => {
     });
   });
 
+  it("uses the approval up: a deleted channel cannot sign in again with the old approval", async () => {
+    fake.seed("altstreamApprovals/parfaitfair", { approvedAt: "x" });
+    expect((await post(app())).status).toBe(200);
+    expect(fake.read("altstreamApprovals/parfaitfair")).toBeUndefined();
+
+    // An admin revokes the channel.
+    fake.store.delete(`managedChannels/${KEY}`);
+    const res = await post(app());
+    expect(res.status).toBe(403);
+    expect(res.body).toMatchObject({ success: false, code: "not_authorized" });
+    expect(fake.read(`managedChannels/${KEY}`)).toBeUndefined();
+  });
+
   it("answers not_authorized and stores nothing for a channel with no approval and no managed doc", async () => {
     const res = await post(app());
     expect(res.status).toBe(403);
