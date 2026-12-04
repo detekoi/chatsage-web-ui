@@ -5,7 +5,26 @@ if (DEV_MODE) {
     console.log('🔧 DEV MODE ENABLED - Using mock data');
 }
 
-export const mockUser = { login: 'test_user', id: '12345', displayName: 'TestUser' };
+// ?platform=altstream renders the AltStream view: dashboard.html?dev=true&platform=altstream
+export const DEV_PLATFORM = urlParams.get('platform') === 'altstream' ? 'altstream' : 'twitch';
+
+export const mockUser = DEV_PLATFORM === 'altstream'
+    ? { login: 'test_user', id: 'as:00000000-0000-4000-8000-000000000001', displayName: 'TestUser' }
+    : { login: 'test_user', id: '12345', displayName: 'TestUser' };
+
+// GET /api/auth/status: the platform and what it can do. Mirrors PLATFORM_CAPABILITIES in
+// functions/src/utils/platform.ts.
+const ALL_CAPABILITIES = ['cheers', 'follows', 'vip', 'announcements', 'ads', 'followage', 'rewardCreate', 'sharedChat'];
+export const mockAuthStatus = {
+    platform: DEV_PLATFORM,
+    capabilities: Object.fromEntries(ALL_CAPABILITIES.map(name => [name, DEV_PLATFORM === 'twitch'])),
+};
+
+// GET /api/checkin/rewards (AltStream only).
+export const mockRewards = [
+    { id: 'rwd_hydrate', name: 'Hydrate', cost: 100 },
+    { id: 'rwd_checkin', name: 'Daily check-in', cost: 50 },
+];
 
 // Same order as ALL_COMMANDS in functions/src/config/constants.ts.
 export const mockCommands = [

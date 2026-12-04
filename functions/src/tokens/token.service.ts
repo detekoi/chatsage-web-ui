@@ -9,7 +9,8 @@ import { logger } from "@/config/logger";
 import { getCachedToken, cacheToken, clearCachedToken } from "./cache.service";
 import { refreshTwitchToken } from "./refresh.service";
 import { getStoredTwitchRefreshToken, storeTwitchRefreshToken } from "./firestoreRefreshToken.service";
-import { AuthError } from "@/utils/errors";
+import { AuthError, assertTwitchId } from "@/utils/errors";
+import { platformOf, PLATFORM_TWITCH } from "@/utils/platform";
 
 /**
  * Gets a valid Twitch access token for a user
@@ -20,6 +21,9 @@ import { AuthError } from "@/utils/errors";
  * @throws AuthError if unable to get valid token
  */
 export async function getValidTwitchTokenForUser(userId: string): Promise<string> {
+  // An AltStream ID ("as:...") has no Twitch token. Refuse before any read.
+  assertTwitchId(userId);
+
   const db = getDb();
 
   // Step 1: Check cache first (shared across instances via Firestore)
@@ -165,6 +169,12 @@ export async function clearUserTokens(
 
   if (!userId) {
     logger.error("No userId provided to clearUserTokens");
+    return false;
+  }
+
+  // Twitch tokens only. A non-Twitch ID has nothing to clear here.
+  if (platformOf(userId) !== PLATFORM_TWITCH) {
+    logger.warn("clearUserTokens called with a non-Twitch ID", { userId });
     return false;
   }
 

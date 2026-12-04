@@ -11,6 +11,15 @@
     "signInWithTwitch": "Войти через Twitch",
     "supportMe": "Поддержать меня",
     "supportRegion": "Поддержка",
-    "supportTitle": "Поддержать parfaitfair"
+    "supportTitle": "Поддержать parfaitfair",
+    "signInWithAltstream": "Войти через AltStream",
+    "altstreamSteps": "Создайте токен бота в AltStream с именем WildcatBot. Бот будет писать в ваш чат под этим именем со значком BOT. Вставьте токен ниже. Панель проверит его в AltStream и больше не покажет.",
+    "altstreamTokenLabel": "Токен бота AltStream",
+    "altstreamSubmit": "Войти",
+    "altstreamTokenRequired": "Вставьте токен бота AltStream.",
+    "altstreamTokenRevoked": "AltStream больше не принимает этот токен. Создайте новый токен бота в AltStream и войдите снова.",
+    "altstreamTokenMissing": "У панели нет токена AltStream для вашего канала. Войдите снова с токеном бота.",
+    "signInFailed": "Ошибка входа.",
+    "networkError": "Ошибка сети. Попробуйте снова."
   }
 }

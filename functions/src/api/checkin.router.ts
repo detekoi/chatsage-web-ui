@@ -16,7 +16,10 @@ import { logger } from "@/config/logger";
 import { AuthenticatedRequest } from "@/auth/jwt.middleware";
 import { getValidTwitchTokenForUser } from "@/tokens";
 import { screenPromptField } from "@/utils/promptSafety";
-import { channelDocKey } from "@/utils/channelKey";
+import { channelDocKey, channelPlatform } from "@/utils/channelKey";
+import { PLATFORM_TWITCH } from "@/utils/platform";
+import { requireCapability, forAltstreamSession, requireAltstreamSession } from "@/auth/platform.middleware";
+import { listAltstreamRewards, saveAltstreamCheckin } from "./checkin.altstream";
 import { tr } from "@/i18n";
 
 const router = Router();
@@ -79,9 +82,16 @@ router.get("/", async (req: AuthenticatedRequest, res: Response) => {
   }
 });
 
+// ─── GET /api/checkin/rewards ────────────────────────────────────────────────
+// The channel's rewards on AltStream, for the picker. AltStream sessions only.
+router.get("/rewards", requireAltstreamSession, listAltstreamRewards);
+
 // ─── PUT /api/checkin ────────────────────────────────────────────────────────
-// Creates or updates the Channel Point Reward on Twitch + saves config
-router.put("/", async (req: AuthenticatedRequest, res: Response) => {
+// Creates or updates the Channel Point Reward on Twitch + saves config.
+// An AltStream session takes the branch in ./checkin.altstream: it saves the settings and a
+// reward the streamer already made, and creates nothing. Any other platform without the
+// rewardCreate capability is refused.
+router.put("/", forAltstreamSession(saveAltstreamCheckin), requireCapability("rewardCreate"), async (req: AuthenticatedRequest, res: Response) => {
   const channelLogin = req.user.login;
   const broadcasterId = channelDocKey(req.user);
   const log = logger.child({ endpoint: "PUT /api/checkin", channelLogin });
@@ -278,7 +288,9 @@ router.delete("/", async (req: AuthenticatedRequest, res: Response) => {
 
     let twitchDeleted = false;
 
-    if (rewardId) {
+    // Only a Twitch channel has a Twitch reward to delete. Another platform's
+    // reward belongs to the streamer and is left alone.
+    if (rewardId && channelPlatform(req.user) === PLATFORM_TWITCH) {
       try {
         const accessToken = await getValidTwitchTokenForUser(broadcasterId);
         const helix = createHelixClient(accessToken);

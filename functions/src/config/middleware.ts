@@ -131,6 +131,28 @@ export const authLimiter = rateLimit({
 });
 
 /**
+ * Rate limiters for AltStream sign-in. Both count every attempt, good or bad: a streamer signs in
+ * rarely, and a guesser must not get free tries. One is per IP; the other is shared by every
+ * caller, so a spread-out attack still cannot flood the AltStream lookup.
+ */
+export const altstreamLoginLimiter = rateLimit({
+  windowMs: RATE_LIMIT.ALTSTREAM_LOGIN.windowMs,
+  max: RATE_LIMIT.ALTSTREAM_LOGIN.max,
+  handler: limitHandler("api.middleware.TooManyAltstreamSignIns", "Too many sign-in attempts. Wait one minute, then try again."),
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+export const altstreamLoginGlobalLimiter = rateLimit({
+  windowMs: RATE_LIMIT.ALTSTREAM_LOGIN_GLOBAL.windowMs,
+  max: RATE_LIMIT.ALTSTREAM_LOGIN_GLOBAL.max,
+  handler: limitHandler("api.middleware.TooManyAltstreamSignIns", "Too many sign-in attempts. Wait one minute, then try again."),
+  standardHeaders: false,
+  legacyHeaders: false,
+  keyGenerator: () => "altstream-login-global",
+});
+
+/**
  * Rate limiter for API endpoints
  */
 export const apiLimiter = rateLimit({

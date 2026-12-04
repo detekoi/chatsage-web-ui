@@ -10,6 +10,8 @@ import { TWITCH_CLIENT_ID, CHANNELS_COLLECTION } from "@/config/constants";
 import { logger } from "@/config/logger";
 import { getValidTwitchTokenForUser } from "@/tokens";
 import { sanitizeChannelLogin } from "@/utils/validation";
+import { PLATFORM_TWITCH, platformOf } from "@/utils/platform";
+import { sendInternalPlatformUnsupported } from "@/auth/platform.middleware";
 
 const router = Router();
 
@@ -27,6 +29,13 @@ router.get("/schedule", async (req: Request, res: Response) => {
         success: false,
         message: "Missing channel parameter",
       });
+    }
+
+    // Ad schedules come from Twitch. An AltStream channel name ("as:<login>")
+    // is refused here rather than sanitized into a Twitch login.
+    const requestedPlatform = platformOf(channelLoginRaw);
+    if (requestedPlatform !== PLATFORM_TWITCH) {
+      return sendInternalPlatformUnsupported(res, requestedPlatform);
     }
 
     // Sanitize and validate channel login
@@ -47,11 +56,14 @@ router.get("/schedule", async (req: Request, res: Response) => {
 
     const db = getDb();
 
-    // Find user by channel name and get valid access token
+    // Find user by channel name and get valid access token. `channelName` is a
+    // bare login on both platforms, so an AltStream channel with the same login
+    // matches too: take the Twitch document (a bare numeric ID), not the first hit.
     const channelsSnapshot = await db.collection(CHANNELS_COLLECTION)
-      .where("channelName", "==", channelLogin).limit(1).get();
+      .where("channelName", "==", channelLogin).get();
+    const twitchDocs = channelsSnapshot.docs.filter((doc) => platformOf(doc.id) === PLATFORM_TWITCH);
 
-    if (channelsSnapshot.empty) {
+    if (twitchDocs.length === 0) {
       logger.error("Channel not found in Firestore", { channelLogin });
       return res.status(404).json({
         success: false,
@@ -59,7 +71,7 @@ router.get("/schedule", async (req: Request, res: Response) => {
       });
     }
 
-    const userId = channelsSnapshot.docs[0].id;
+    const userId = twitchDocs[0].id;
     const accessToken = await getValidTwitchTokenForUser(userId);
 
     logger.debug("Calling Twitch API for ad schedule", {

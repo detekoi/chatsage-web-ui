@@ -11,6 +11,15 @@
     "signInWithTwitch": "Se connecter avec Twitch",
     "supportMe": "Me soutenir",
     "supportRegion": "Soutien",
-    "supportTitle": "Soutenir parfaitfair"
+    "supportTitle": "Soutenir parfaitfair",
+    "signInWithAltstream": "Se connecter avec AltStream",
+    "altstreamSteps": "Créez un jeton de bot dans AltStream et nommez-le WildcatBot. Le bot écrit dans votre chat sous ce nom avec un badge BOT. Collez le jeton ci-dessous. Le tableau de bord vérifie le jeton avec AltStream et ne l'affiche plus.",
+    "altstreamTokenLabel": "Jeton de bot AltStream",
+    "altstreamSubmit": "Se connecter",
+    "altstreamTokenRequired": "Collez votre jeton de bot AltStream.",
+    "altstreamTokenRevoked": "AltStream n'accepte plus ce jeton. Créez un nouveau jeton de bot dans AltStream, puis reconnectez-vous.",
+    "altstreamTokenMissing": "Le tableau de bord n'a aucun jeton AltStream pour votre chaîne. Reconnectez-vous avec un jeton de bot.",
+    "signInFailed": "Échec de la connexion.",
+    "networkError": "Erreur réseau. Réessayez."
   }
 }

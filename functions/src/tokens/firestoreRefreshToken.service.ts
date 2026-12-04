@@ -7,6 +7,7 @@
  * NOTE: This replaces the per-user Secret Manager token storage to reduce cost.
  */
 
+import { assertTwitchId } from "@/utils/errors";
 import type { Firestore } from "@google-cloud/firestore";
 import { FieldValue } from "@/config/database";
 import { logger } from "@/config/logger";
@@ -20,6 +21,8 @@ const OAUTH_DOC_ID = "oauth";
  * Exported so the access-token cache can share the same document.
  */
 export function getOauthDocRef(db: Firestore, twitchUserId: string) {
+  // This document holds a Twitch OAuth grant. Another platform's ID must never reach it.
+  assertTwitchId(twitchUserId);
   return db
     .collection(USERS_COLLECTION)
     .doc(twitchUserId)

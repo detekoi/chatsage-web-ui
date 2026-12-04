@@ -39,6 +39,13 @@ const IS_EMULATOR = process.env.FUNCTIONS_EMULATOR === "true";
 export interface OAuthStatePayload {
   /** Where the frontend asked to land after login. */
   r: string;
+  /**
+   * Set to "import" when an AltStream session started this round trip to copy its owner's
+   * Twitch channel setup. The callback then makes no Twitch session.
+   */
+  i?: "import";
+  /** With `i`: the AltStream session's user ID ("as:<id>"), from the signed import ticket. */
+  u?: string;
 }
 
 interface StoredState {
@@ -125,6 +132,11 @@ export function consumeState(req: Request, res: Response): StateResult {
   }
 
   if (!stored || typeof stored.n !== "string" || !stored.p || typeof stored.p.r !== "string") {
+    return { ok: false, reason: "malformed_cookie" };
+  }
+  // The import fields travel together or not at all.
+  const hasImport = stored.p.i !== undefined || stored.p.u !== undefined;
+  if (hasImport && (stored.p.i !== "import" || typeof stored.p.u !== "string")) {
     return { ok: false, reason: "malformed_cookie" };
   }
 

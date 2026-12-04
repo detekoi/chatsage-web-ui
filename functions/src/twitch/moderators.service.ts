@@ -7,6 +7,7 @@ import axios from "axios";
 import { TWITCH_CLIENT_ID } from "@/config/constants";
 import { logger } from "@/config/logger";
 import { getValidTwitchTokenForUser } from "@/tokens";
+import { assertTwitchId } from "@/utils/errors";
 
 export interface ModeratorResult {
   success: boolean;
@@ -26,6 +27,7 @@ export async function addModerator(
   moderatorUserId: string,
 ): Promise<ModeratorResult> {
   try {
+    assertTwitchId(broadcasterId);
     const accessToken = await getValidTwitchTokenForUser(broadcasterId);
 
     const response = await axios.post(

@@ -9,6 +9,7 @@ WildcatSage Bot Management is a web application for Twitch streamers. Approved s
 ## Features
 
 - **Twitch Authentication:** Sign in with a Twitch account.
+- **AltStream Support:** Sign in with an AltStream bot token. The dashboard hides the cards that AltStream does not support. An AltStream channel can copy its setup from the Twitch channel of the same owner (Import from Twitch).
 - **Bot Management:** Add or remove the WildcatSage bot on an approved channel and view online status.
 - **Built-in Command Control:** Enable or disable individual built-in commands and set required user permissions.
 - **Stream Event Messages:** Enable automated AI greetings for stream status changes, new followers, subscribers, and incoming raids.
@@ -36,6 +37,7 @@ WildcatSage Bot Management is a web application for Twitch streamers. Approved s
   - Firebase Hosting
 - **Authentication:**
   - Twitch API (OAuth 2.0)
+  - AltStream bot token
   - JSON Web Tokens (JWT)
 - **Database:**
   - Google Cloud Firestore
@@ -62,6 +64,8 @@ Make sure that you install these tools before you start:
 
 - **For local development (Firebase Emulator):** Create a `.env.<YOUR_PROJECT_ID>` file (for example, `.env.streamsage-bot`) in the `functions` directory. Add your variables to this file (for example, `TWITCH_CLIENT_ID=your_local_test_id`). The Firebase Emulator loads these variables when it runs locally.
 - **For deployed functions (production):** Set environment variables in the Google Cloud Console for your Cloud Function. Go to your function in Google Cloud Console, edit the function, and add variables under "Runtime environment variables". Cloud Functions does not deploy `.env` files to the production environment.
+- **AltStream (optional):** `ALTSTREAM_API_BASE` is the address of the AltStream API. The default is `https://altstream.online`. `ALTSTREAM_PROXY_URL` is the address of the chat proxy, and `ALTSTREAM_PROXY_ADMIN_SECRET` is its admin secret. In production, set `ALTSTREAM_PROXY_ADMIN_SECRET_NAME` to a Secret Manager path instead. If you set both, the path is used. Without the proxy settings, the dashboard skips the proxy calls and logs a warning.
+- **AltStream approval:** An AltStream channel can sign in for the first time only after an admin approves it. Run `node scripts/approve-altstream-channel.js <login>` in the `twitch-knowledge-bot` repository. The script writes `altstreamApprovals/{login}`.
 
 ### 4. Install Dependencies
 

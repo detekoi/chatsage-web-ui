@@ -11,6 +11,15 @@
     "signInWithTwitch": "Iniciar sesión con Twitch",
     "supportMe": "Apóyame",
     "supportRegion": "Apoyo",
-    "supportTitle": "Apoyar a parfaitfair"
+    "supportTitle": "Apoyar a parfaitfair",
+    "signInWithAltstream": "Iniciar sesión con AltStream",
+    "altstreamSteps": "Crea un token de bot en AltStream y llámalo WildcatBot. El bot publica en tu chat con ese nombre y una insignia BOT. Pega el token abajo. El panel verifica el token con AltStream y no lo vuelve a mostrar.",
+    "altstreamTokenLabel": "Token de bot de AltStream",
+    "altstreamSubmit": "Iniciar sesión",
+    "altstreamTokenRequired": "Pega tu token de bot de AltStream.",
+    "altstreamTokenRevoked": "AltStream ya no acepta este token. Crea un nuevo token de bot en AltStream y vuelve a iniciar sesión.",
+    "altstreamTokenMissing": "El panel no tiene ningún token de AltStream para tu canal. Inicia sesión de nuevo con un token de bot.",
+    "signInFailed": "Error al iniciar sesión.",
+    "networkError": "Error de red. Inténtalo de nuevo."
   }
 }

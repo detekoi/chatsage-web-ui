@@ -11,6 +11,15 @@
     "signInWithTwitch": "Mit Twitch anmelden",
     "supportMe": "Unterstütze mich",
     "supportRegion": "Unterstützung",
-    "supportTitle": "parfaitfair unterstützen"
+    "supportTitle": "parfaitfair unterstützen",
+    "signInWithAltstream": "Mit AltStream anmelden",
+    "altstreamSteps": "Erstelle in AltStream ein Bot-Token namens WildcatBot. Der Bot postet unter diesem Namen mit einem BOT-Badge in deinem Chat. Füge das Token unten ein. Das Dashboard prüft es bei AltStream und zeigt es nicht wieder an.",
+    "altstreamTokenLabel": "AltStream-Bot-Token",
+    "altstreamSubmit": "Anmelden",
+    "altstreamTokenRequired": "Füge dein AltStream-Bot-Token ein.",
+    "altstreamTokenRevoked": "AltStream akzeptiert dieses Token nicht mehr. Erstelle ein neues Bot-Token in AltStream und melde dich erneut an.",
+    "altstreamTokenMissing": "Das Dashboard hat kein AltStream-Token für deinen Kanal. Melde dich erneut mit einem Bot-Token an.",
+    "signInFailed": "Anmeldung fehlgeschlagen.",
+    "networkError": "Netzwerkfehler. Erneut versuchen."
   }
 }

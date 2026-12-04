@@ -16,7 +16,7 @@ import {
 import { logger } from "@/config/logger";
 import { AuthenticatedRequest } from "@/auth/jwt.middleware";
 import { screenPromptField } from "@/utils/promptSafety";
-import { channelDocKey } from "@/utils/channelKey";
+import { channelDocKey, platformFieldsFor } from "@/utils/channelKey";
 import { tr } from "@/i18n";
 
 const router = Router();
@@ -152,7 +152,7 @@ router.post("/", async (req: AuthenticatedRequest, res: Response) => {
 
     await getDb().collection(PERSONA_COLLECTION).doc(channelKey).set(
       {
-        twitchUserId: channelKey,
+        ...platformFieldsFor(req.user),
         // Denormalized for debugging only. Never used as a key — it can go stale
         // when a broadcaster renames on Twitch.
         channelName: login,

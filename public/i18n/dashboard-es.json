@@ -3,7 +3,8 @@
     "deleteCheckin": "¿Eliminar la recompensa de Check-In diario de tu canal? Esta acción no se puede deshacer.",
     "deleteItem": "¿Eliminar {item}?",
     "resetPersona": "¿Restablecer el bot a su personalidad predeterminada? Esta acción eliminará tu texto personalizado.",
-    "resetGame": "¿Restablecer todos los ajustes de {game} a sus valores por defecto?"
+    "resetGame": "¿Restablecer todos los ajustes de {game} a sus valores por defecto?",
+    "importTwitch": "¿Copiar la configuración de tu canal de Twitch a este canal? Debes iniciar sesión con Twitch. El panel no modifica tu canal de Twitch. Solo puedes hacerlo una vez."
   },
   "label": {
     "charCounter": "{used} caracteres",
@@ -21,7 +22,8 @@
     "everyMinutes": "cada {minutes}m",
     "soOptionAi": "Mensaje de AI para !so",
     "soOptionShoutout": "Twitch Shoutout para !so",
-    "soOptionRaid": "Shoutout por raid para !so"
+    "soOptionRaid": "Shoutout por raid para !so",
+    "soOptionAltstreamShoutout": "Shoutout de AltStream para !so"
   },
   "page": {
     "adNotifications": {
@@ -42,7 +44,10 @@
       "channelService": "Servicio del canal",
       "quickLinks": "Enlaces rápidos",
       "removeBot": "Eliminar bot de mi canal",
-      "removeNote": "Si eliminas el bot, dejará de publicar en tu canal. Tu configuración se mantendrá guardada. Puedes volver a añadirlo en cualquier momento."
+      "removeNote": "Si eliminas el bot, dejará de publicar en tu canal. Tu configuración se mantendrá guardada. Puedes volver a añadirlo en cualquier momento.",
+      "importTitle": "Importar desde Twitch",
+      "importNote": "Copia tus comandos, temporizadores, citas, personalidad del bot, idioma, auto-chat, eventos del stream y ajustes de juegos. Copia el texto de tu check-in, pero la recompensa no se copia y el check-in empieza desactivado. No copia la memoria del canal, el historial del chat ni los datos de espectadores. Inicias sesión con Twitch una vez. El panel solo lee tus datos de Twitch. Puedes importar una vez.",
+      "importButton": "Importar desde Twitch"
     },
     "autoChat": {
       "facts": "Datos/Consejos",
@@ -78,7 +83,14 @@
       "help": "Los espectadores canjean una recompensa de Puntos de canal para hacer check-in diario. <em>Esta función requiere ser Afiliado o Socio de Twitch.</em>",
       "responsePlaceholder": "¡$(user) hizo check-in! Día #$(checkin_count) 🎉",
       "responseTemplate": "Plantilla de respuesta",
-      "rewardTitle": "Título de la recompensa"
+      "rewardTitle": "Título de la recompensa",
+      "helpAltstream": "Los espectadores canjean una recompensa que creaste en AltStream para hacer check-in diario. El panel no crea la recompensa. Elígela de la lista.",
+      "reward": "Recompensa de AltStream",
+      "rewardRefresh": "Actualizar lista",
+      "rewardHelp": "Crea primero la recompensa en AltStream. Luego selecciona Actualizar lista.",
+      "rewardNone": "Elige una recompensa",
+      "rewardOption": "{name} ({cost} puntos)",
+      "rewardMissing": "Recompensa guardada (no está en la lista)"
     },
     "checkinTitle": "Check-In diario",
     "commandsHelp": "Si desactivas un comando, el bot lo ignorará en el chat. Activa o desactiva los juegos de chat en la pestaña Juegos.",
@@ -122,7 +134,9 @@
         "twitchShoutout": "Enviar un Twitch Shoutout",
         "twitchShoutoutHelp": "Twitch solo lo envía mientras tu stream esté en vivo.",
         "raidShoutout": "Dar shoutout a raiders",
-        "raidShoutoutHelp": "Cuando un streamer hace una raid a tu canal, el bot envía un shoutout con !so para ese streamer. Las dos opciones anteriores también aplican."
+        "raidShoutoutHelp": "Cuando un streamer hace una raid a tu canal, el bot envía un shoutout con !so para ese streamer. Las dos opciones anteriores también aplican.",
+        "altstreamShoutout": "Enviar tarjeta de shoutout de AltStream",
+        "altstreamShoutoutHelp": "El bot envía una tarjeta de shoutout en tu chat de AltStream."
       }
     },
     "commandsTitle": "Configuración de comandos",
@@ -202,7 +216,11 @@
       "raidsHelp": "Envía un saludo cuando otro canal hace una raid al stream.",
       "raidsLabel": "Raids",
       "subscriptionsHelp": "Envía un saludo para nuevas suscripciones.",
-      "subscriptionsLabel": "Suscripciones"
+      "subscriptionsLabel": "Suscripciones",
+      "greetingsLabelAltstream": "Saludos y bienvenidas del stream",
+      "greetingsHelpAltstream": "Envía un saludo cuando empieza el stream y una despedida cuando termina. También da la bienvenida a cada espectador que escribe por primera vez.",
+      "subscriptionsLabelAltstream": "Suscripciones, propinas y compras",
+      "subscriptionsHelpAltstream": "Envía un mensaje por nuevas suscripciones, propinas y compras en la tienda."
     },
     "streamEventsHelp": "Mensajes de AI para eventos del stream.",
     "streamEventsTitle": "Eventos del stream",
@@ -298,7 +316,15 @@
     "savedDev": "{message} (modo dev).",
     "savedDevShort": "Guardado (modo dev)",
     "saving": "Guardando…",
-    "savingSafetyCheck": "Guardando configuración y comprobando seguridad…"
+    "savingSafetyCheck": "Guardando configuración y comprobando seguridad…",
+    "rewardsLoading": "Cargando tus recompensas de AltStream…",
+    "rewardsFailed": "No se cargaron las recompensas. Selecciona Actualizar lista para reintentar.",
+    "rewardsEmpty": "AltStream no muestra recompensas para tu canal. Crea una en AltStream y selecciona Actualizar lista.",
+    "rewardsLoaded": "{count} recompensas cargadas.",
+    "importStarting": "Abriendo Twitch…",
+    "importDev": "Modo dev: en el sitio en vivo, este botón abre Twitch.",
+    "importedOn": "Importaste un canal de Twitch el {date}.",
+    "imported": "Ya importaste un canal de Twitch."
   },
   "toast": {
     "adNotificationsSaved": "Ajustes de avisos de anuncios guardados.",
@@ -358,7 +384,14 @@
     "timedGamesSaved": "Configuración de juegos programados guardada.",
     "loadTimedGamesFailed": "No se pudo cargar la configuración de los juegos programados.",
     "deslopSaved": "Configuración de De-Slop guardada.",
-    "loadDeslopFailed": "No se pudo cargar la configuración de De-Slop."
+    "loadDeslopFailed": "No se pudo cargar la configuración de De-Slop.",
+    "importStartFailed": "No se inició la importación. Inténtalo de nuevo.",
+    "importDone": "Importación lista. El panel copió {copied} elementos y omitió {skipped} que ya existían.",
+    "importExpired": "El enlace de importación expiró. Selecciona el botón de nuevo.",
+    "importDenied": "No autorizaste el inicio de sesión en Twitch. No se copió nada.",
+    "importAlready": "Ya importaste un canal de Twitch.",
+    "importMissing": "Este canal no está configurado para la importación. Inicia sesión de nuevo.",
+    "importFailed": "La importación falló. No se cambió nada. Inténtalo de nuevo."
   },
   "validation": {
     "checkinCost": "El costo debe estar entre 1 y 999999 puntos.",

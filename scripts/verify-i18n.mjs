@@ -58,7 +58,7 @@ const tags = s => (String(s).match(/<\/?([a-z]+)[^>]*>/g) || []).map(t => t.toLo
 const commonEn = readCatalog('common', 'en');
 if (!commonEn) fail('common-en.json is missing or unreadable');
 
-const KEY_ATTRS = /data-i18n(?:-aria-label|-alt|-title|-placeholder)?="([\w.]+)"/g;
+const KEY_ATTRS = /data-i18n(?:-aria-label|-alt|-title|-placeholder|-altstream)?="([\w.]+)"/g;
 const T_CALL = /\bt\(\s*['"]([\w.]+)['"]/g;
 
 for (const [file, page] of Object.entries(PAGE_OF_FILE)) {
@@ -71,12 +71,16 @@ for (const [file, page] of Object.entries(PAGE_OF_FILE)) {
         ...[...html.matchAll(KEY_ATTRS)].map(m => m[1]),
         ...[...html.matchAll(T_CALL)].map(m => m[1]),
     ]);
+    // The sign-in page's AltStream form is a module of its own.
+    if (page === 'index') {
+        for (const m of readFileSync(join(PUBLIC_DIR, 'js', 'altstream-login.js'), 'utf8').matchAll(T_CALL)) used.add(m[1]);
+    }
     // The dashboard's strings also come from the shared JS modules.
     if (page === 'dashboard') {
         const walk = dir => readdirSync(dir, { withFileTypes: true }).flatMap(e =>
             e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)]);
         for (const js of walk(join(PUBLIC_DIR, 'js'))) {
-            if (!js.endsWith('.js') || js.endsWith('i18n.js')) continue;
+            if (!js.endsWith('.js') || js.endsWith('i18n.js') || js.endsWith('altstream-login.js')) continue;
             for (const m of readFileSync(js, 'utf8').matchAll(T_CALL)) used.add(m[1]);
         }
     }

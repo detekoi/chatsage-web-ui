@@ -4,6 +4,7 @@
  */
 
 import validator from "validator";
+import { Platform, PLATFORM_ALTSTREAM, ALTSTREAM_LOGIN_PATTERN } from "./platform";
 
 /**
  * Sanitizes and validates a Twitch username
@@ -30,6 +31,30 @@ export function sanitizeUsername(username: unknown): string {
   }
 
   return validator.escape(trimmed);
+}
+
+/**
+ * Sanitizes a bare login for the given platform. A Twitch login goes through
+ * sanitizeUsername unchanged; an AltStream login uses ALTSTREAM_LOGIN_PATTERN.
+ * @param platform - The platform the login belongs to
+ * @param login - The login, without any platform prefix
+ * @returns Sanitized login in lowercase
+ * @throws Error if the login is invalid for that platform
+ */
+export function sanitizeLogin(platform: Platform, login: unknown): string {
+  if (platform !== PLATFORM_ALTSTREAM) {
+    return sanitizeUsername(login);
+  }
+
+  if (!login || typeof login !== "string") {
+    throw new Error("Invalid username: must be a non-empty string");
+  }
+
+  const trimmed = login.trim().toLowerCase();
+  if (!ALTSTREAM_LOGIN_PATTERN.test(trimmed)) {
+    throw new Error("Invalid username: not a valid AltStream login");
+  }
+  return trimmed;
 }
 
 /**

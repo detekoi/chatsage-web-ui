@@ -6,6 +6,7 @@
 import { Response } from "express";
 import { FRONTEND_URL_CONFIG } from "@/config/constants";
 import { logger } from "@/config/logger";
+import { PLATFORM_ALTSTREAM, PLATFORM_TWITCH, platformOf } from "./platform";
 
 /**
  * Redirects to frontend error page with error details
@@ -128,6 +129,42 @@ export class AuthError extends Error {
   constructor(message: string, public statusCode: number = 401) {
     super(message);
     this.name = "AuthError";
+  }
+}
+
+/**
+ * Thrown when Twitch-only code is handed a non-Twitch identity. Routes answer
+ * this before it can happen; this is the backstop inside the service layer, so
+ * an "as:" ID can never reach a Twitch call or a Twitch token document.
+ */
+export class PlatformUnsupportedError extends AuthError {
+  public readonly code = "platform_unsupported";
+
+  constructor(message = "This action is only available for Twitch channels") {
+    super(message, 403);
+    this.name = "PlatformUnsupportedError";
+  }
+}
+
+/**
+ * Backstop for Twitch-only code.
+ * @param userId - The ID about to be used with Twitch
+ * @throws PlatformUnsupportedError when the ID belongs to another platform
+ */
+export function assertTwitchId(userId: unknown): void {
+  if (platformOf(userId) !== PLATFORM_TWITCH) {
+    throw new PlatformUnsupportedError();
+  }
+}
+
+/**
+ * Backstop for AltStream-only code: refuses an ID that is not an "as:" ID.
+ * @param userId - The ID about to be used with AltStream
+ * @throws PlatformUnsupportedError when the ID belongs to another platform
+ */
+export function assertAltstreamId(userId: unknown): void {
+  if (platformOf(userId) !== PLATFORM_ALTSTREAM) {
+    throw new PlatformUnsupportedError("This action is only available for AltStream channels");
   }
 }
 

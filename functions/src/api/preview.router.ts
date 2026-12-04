@@ -19,6 +19,7 @@ import { logger } from "@/config/logger";
 import { AuthenticatedRequest } from "@/auth/jwt.middleware";
 import { getInternalBotTokenValue } from "@/utils/secrets";
 import { sanitizeTimerName } from "@/utils/validation";
+import { botChannelName } from "@/utils/channelKey";
 import { tr } from "@/i18n";
 
 const router = Router();
@@ -100,7 +101,8 @@ router.post("/", async (req: AuthenticatedRequest, res: Response) => {
     const botRes = await axios.post<{ success: boolean; preview?: PreviewResult; message?: string }>(
       `${BOT_PUBLIC_URL}/internal/preview`,
       {
-        channel: channelLogin,
+        // The name the bot knows the channel by: bare login on Twitch, "as:<login>" on AltStream.
+        channel: botChannelName(req.user),
         kind,
         prompt: prompt.trim(),
         ...(name ? { name } : {}),

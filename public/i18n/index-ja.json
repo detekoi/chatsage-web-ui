@@ -11,6 +11,15 @@
     "signInWithTwitch": "Twitchでログイン",
     "supportMe": "サポートする",
     "supportRegion": "サポート",
-    "supportTitle": "parfaitfair をサポート"
+    "supportTitle": "parfaitfair をサポート",
+    "signInWithAltstream": "AltStreamでログイン",
+    "altstreamSteps": "AltStreamでボットトークンを作成し、名前をWildcatBotにしてください。ボットはその名前とBOTバッジ付きでチャットに投稿します。下にトークンを貼り付けてください。ダッシュボードはAltStreamでトークンを確認し、再表示はしません。",
+    "altstreamTokenLabel": "AltStreamボットトークン",
+    "altstreamSubmit": "ログイン",
+    "altstreamTokenRequired": "AltStreamボットトークンを貼り付けてください。",
+    "altstreamTokenRevoked": "このトークンはAltStreamで無効になっています。AltStreamで新しいボットトークンを作成して、もう一度ログインしてください。",
+    "altstreamTokenMissing": "チャンネル用のAltStreamトークンがありません。ボットトークンでもう一度ログインしてください。",
+    "signInFailed": "ログインに失敗しました。",
+    "networkError": "通信エラーです。もう一度お試しください。"
   }
 }

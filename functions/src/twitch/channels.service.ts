@@ -7,6 +7,7 @@ import axios from "axios";
 import { TWITCH_CLIENT_ID } from "@/config/constants";
 import { logger } from "@/config/logger";
 import { redact } from "@/utils/redact";
+import { PLATFORM_TWITCH, platformOf } from "@/utils/platform";
 import { getAppAccessToken } from "./appToken.service";
 
 /**
@@ -19,6 +20,9 @@ import { getAppAccessToken } from "./appToken.service";
  * @returns The two-letter language code, or null when it is unknown or unreadable.
  */
 export async function getChannelStreamLanguage(broadcasterId: string): Promise<string | null> {
+  // Twitch only. Another platform's ID has no Helix channel, so say so rather than call Twitch.
+  if (platformOf(broadcasterId) !== PLATFORM_TWITCH) return null;
+
   try {
     const appAccessToken = await getAppAccessToken();
 
