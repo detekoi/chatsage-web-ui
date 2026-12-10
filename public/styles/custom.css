@@ -212,7 +212,8 @@ a:not(.btn):not([class*="wc-"]):focus {
 
 .var-chip:hover {
     background: var(--accent-primary);
-    color: #fff;
+    /* The paired text token, not white: white on the dark-theme accent is 3.2:1. */
+    color: var(--wc-on-accent);
     border-color: var(--accent-primary);
 }
 
