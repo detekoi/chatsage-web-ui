@@ -52,10 +52,10 @@
         (function () {
             const savedTheme = localStorage.getItem('chatsage-theme');
             const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-            const theme = savedTheme || (systemPrefersDark ? 'dark' : 'light');
-            if (theme === 'dark') {
-                document.documentElement.setAttribute('data-theme', 'dark');
-            }
+            const theme = (savedTheme === 'dark' || savedTheme === 'light')
+                ? savedTheme
+                : (systemPrefersDark ? 'dark' : 'light');
+            document.documentElement.setAttribute('data-theme', theme);
         })();
     </script>
 
@@ -1180,21 +1180,17 @@
         const darkModeToggle = document.getElementById('darkModeToggle');
         const savedTheme = localStorage.getItem('chatsage-theme');
         const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-        const currentTheme = savedTheme || (systemPrefersDark ? 'dark' : 'light');
+        const currentTheme = (savedTheme === 'dark' || savedTheme === 'light')
+            ? savedTheme
+            : (systemPrefersDark ? 'dark' : 'light');
 
-        if (currentTheme === 'dark') {
-            document.documentElement.setAttribute('data-theme', 'dark');
-        }
+        document.documentElement.setAttribute('data-theme', currentTheme);
 
         darkModeToggle.addEventListener('click', function () {
             const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-            if (isDark) {
-                document.documentElement.removeAttribute('data-theme');
-                localStorage.setItem('chatsage-theme', 'light');
-            } else {
-                document.documentElement.setAttribute('data-theme', 'dark');
-                localStorage.setItem('chatsage-theme', 'dark');
-            }
+            const nextTheme = isDark ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', nextTheme);
+            localStorage.setItem('chatsage-theme', nextTheme);
         });
     </script>
 
