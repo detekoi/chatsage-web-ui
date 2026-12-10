@@ -134,8 +134,7 @@ async function main() {
         for (const theme of config.themes || ['light', 'dark']) {
           const attr = config.themeAttribute || 'data-theme';
           await tab.evaluate(([attr, theme]) => {
-            if (theme === 'dark') document.documentElement.setAttribute(attr, 'dark');
-            else document.documentElement.removeAttribute(attr);
+            document.documentElement.setAttribute(attr, theme);
           }, [attr, theme]);
           await tab.waitForTimeout(150);
           const snap = await tab.evaluate(snapshotInPage, PROPS);

@@ -33,10 +33,10 @@
         (function () {
             const savedTheme = localStorage.getItem('chatsage-theme');
             const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-            const theme = savedTheme || (systemPrefersDark ? 'dark' : 'light');
-            if (theme === 'dark') {
-                document.documentElement.setAttribute('data-theme', 'dark');
-            }
+            const theme = (savedTheme === 'dark' || savedTheme === 'light')
+                ? savedTheme
+                : (systemPrefersDark ? 'dark' : 'light');
+            document.documentElement.setAttribute('data-theme', theme);
         })();
     </script>
 
@@ -169,11 +169,7 @@
 
             function pick(theme) {
                 localStorage.setItem('chatsage-theme', theme);
-                if (theme === 'dark') {
-                    document.documentElement.setAttribute('data-theme', 'dark');
-                } else {
-                    document.documentElement.removeAttribute('data-theme');
-                }
+                document.documentElement.setAttribute('data-theme', theme);
                 sync();
             }
 

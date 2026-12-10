@@ -31,11 +31,11 @@
     <!-- Apply theme early to prevent flash -->
     <script>
         (function () {
-            const theme = localStorage.getItem('chatsage-theme') ||
-                (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-            if (theme === 'dark') {
-                document.documentElement.setAttribute('data-theme', 'dark');
-            }
+            const savedTheme = localStorage.getItem('chatsage-theme');
+            const theme = (savedTheme === 'dark' || savedTheme === 'light')
+                ? savedTheme
+                : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+            document.documentElement.setAttribute('data-theme', theme);
         })();
     </script>
 
